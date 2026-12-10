@@ -24,8 +24,11 @@ export function siteOutcome(httpStatus, body) {
     case 'expired':
       return 'expired';
     // The issuer revoked or suspended the credential: a clear answer, not a failure.
+    // Only then: a revocation check that could not be made (no status entry) stays 'failed'.
     case 'rejected':
-      return body.failedCheck === 'revocation' ? 'revoked' : 'failed';
+      return body.failedCheck === 'revocation' && /revoked or suspended/i.test(body.reason || '')
+        ? 'revoked'
+        : 'failed';
     default:
       return 'failed';
   }

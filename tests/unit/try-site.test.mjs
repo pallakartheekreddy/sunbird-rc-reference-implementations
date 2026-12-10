@@ -13,7 +13,12 @@ test('outcomes the visitor sees', () => {
   assert.equal(siteOutcome(200, { state: 'decided', decision: 'DENIED' }), 'refused');
   assert.equal(siteOutcome(200, { state: 'declined' }), 'declined');
   assert.equal(siteOutcome(200, { state: 'rejected' }), 'failed');
-  assert.equal(siteOutcome(200, { state: 'rejected', failedCheck: 'revocation' }), 'revoked');
+  assert.equal(
+    siteOutcome(200, { state: 'rejected', failedCheck: 'revocation', reason: 'the credential is revoked or suspended by its issuer' }),
+    'revoked',
+  );
+  // No status entry: the revocation check could not be made, which is not a revocation.
+  assert.equal(siteOutcome(200, { state: 'rejected', failedCheck: 'revocation', reason: 'check revocation did not pass' }), 'failed');
   assert.equal(siteOutcome(404, { state: 'expired' }), 'expired');
   assert.equal(siteOutcome(200, { state: 'waiting' }), 'waiting');
   assert.equal(siteOutcome(0, undefined), 'failed');
