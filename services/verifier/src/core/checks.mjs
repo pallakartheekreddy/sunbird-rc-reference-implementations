@@ -40,6 +40,11 @@ const REFUSAL_SIGNATURES = [/access_denied/i, /user_?cancell?ed/i, /missing vp_t
 const isRefusal = (error) =>
   typeof error === 'string' && REFUSAL_SIGNATURES.some((pattern) => pattern.test(error));
 
+// Sunbird RC v2.1.1 rejects a presentation whose credential its issuer revoked or
+// suspended with this error and no per-check result, so it is attributed here.
+const isRevokedOrSuspended = (error) =>
+  typeof error === 'string' && /revoked or suspended|VC revoked/i.test(error);
+
 /**
  * The query check names which query language the wallet satisfied: `dcql` for
  * an SD-JWT/DCQL session, `pex` for an ldp_vc/Presentation Exchange one. A
@@ -61,6 +66,9 @@ export function evaluateChecks(status, { query = 'dcql' } = {}) {
   if (status.verified !== true) {
     if (isRefusal(status.error)) {
       return { ok: false, reason: 'the holder declined the request', declined: true };
+    }
+    if (isRevokedOrSuspended(status.error)) {
+      return { ok: false, reason: 'the credential is revoked or suspended by its issuer', failedCheck: 'revocation' };
     }
     return { ok: false, reason: status.error ? 'verification failed' : 'not verified' };
   }

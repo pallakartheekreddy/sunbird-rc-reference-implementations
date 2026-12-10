@@ -28,16 +28,17 @@ function render() {
     declined: 'site.declined',
     cancelled: 'site.cancelled',
     expired: 'site.expired',
+    revoked: 'site.revoked',
     failed: 'site.failed',
   }[outcome];
   const verdict = el('verdict');
-  verdict.className = `verdict ${{ allowed: 'ok', refused: 'warn' }[outcome] || 'neutral'}`;
+  verdict.className = `verdict ${{ allowed: 'ok', refused: 'warn', revoked: 'warn' }[outcome] || 'neutral'}`;
   el('verdict-title').textContent = t(lang(), key);
   renderLearned();
 }
 
 function renderLearned() {
-  const show = outcome === 'allowed' || outcome === 'refused' || outcome === 'failed';
+  const show = outcome === 'allowed' || outcome === 'refused' || outcome === 'revoked' || outcome === 'failed';
   el('learned').hidden = !show;
   if (!show) return;
   el('learned-lede').textContent = t(lang(), 'site.learnedLede', { t: threshold });

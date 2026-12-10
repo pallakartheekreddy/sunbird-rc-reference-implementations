@@ -5,7 +5,7 @@ export const SITE_THRESHOLDS = { social: 16, shop: 18 };
 
 /**
  * The visitor-facing outcome of a verifier session poll.
- * @returns {'allowed'|'refused'|'declined'|'cancelled'|'expired'|'failed'|'waiting'}
+ * @returns {'allowed'|'refused'|'revoked'|'declined'|'cancelled'|'expired'|'failed'|'waiting'}
  */
 export function siteOutcome(httpStatus, body) {
   if (httpStatus === 404) return 'expired';
@@ -23,6 +23,9 @@ export function siteOutcome(httpStatus, body) {
       return body.decision === 'APPROVED' ? 'allowed' : 'refused';
     case 'expired':
       return 'expired';
+    // The issuer revoked or suspended the credential: a clear answer, not a failure.
+    case 'rejected':
+      return body.failedCheck === 'revocation' ? 'revoked' : 'failed';
     default:
       return 'failed';
   }

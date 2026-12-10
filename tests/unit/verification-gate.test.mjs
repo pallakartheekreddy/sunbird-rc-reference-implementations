@@ -41,6 +41,13 @@ test('holder binding and audience are among the required checks', () => {
   }
 });
 
+test('a revoked or suspended credential fails the revocation check, by name', () => {
+  const result = evaluateChecks({ status: 'failed', verified: false, checks: {}, error: 'Error: embedded VC revoked or suspended' });
+  assert.equal(result.ok, false);
+  assert.equal(result.failedCheck, 'revocation');
+  assert.equal(result.declined, undefined);
+});
+
 test('verified:false never passes, whatever the checks say', () => {
   assert.equal(evaluateChecks({ status: 'failed', verified: false, checks: allOk() }).ok, false);
   assert.equal(evaluateChecks({ status: 'verified', checks: allOk() }).ok, false);
