@@ -34,3 +34,6 @@ deploy/compose.arm64.yml
 
 # Sandbox APKs served at /downloads/ (build outputs; see DOWNLOADS_DIR in deploy/docker-compose.yml)
 deploy/downloads/
+
+# Vault unseal key + root token (deploy/vault/entrypoint.sh). Never committed.
+deploy/vault-keys/

@@ -62,16 +62,23 @@ services:
     restart: unless-stopped
     cap_add:
       - IPC_LOCK
+    # Durable, not `server -dev`: dev mode is in-memory, so a restart lost every
+    # signing key. File storage on a volume, initialised once and auto-unsealed
+    # by the entrypoint; the unseal key is kept in ./vault-keys (gitignored).
     environment:
-      - VAULT_DEV_ROOT_TOKEN_ID=${VAULT_TOKEN:-local-root-token}
-      - VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200
+      - VAULT_TOKEN=${VAULT_TOKEN:-local-root-token}
       - VAULT_ADDR=http://127.0.0.1:8200
-    command: server -dev
+    entrypoint: ['/bin/sh', '/vault/entrypoint.sh']
+    volumes:
+      - ./vault/entrypoint.sh:/vault/entrypoint.sh:ro
+      - ./vault-keys:/vault/keys
+      - vault-data:/vault/file
     healthcheck:
       test: ['CMD-SHELL', 'wget -q -O- http://127.0.0.1:8200/v1/sys/health?standbyok=true || exit 1']
       interval: 5s
       timeout: 5s
       retries: 20
+      start_period: 30s
 
   # Session store for oid4vc-service. Redis (not `memory`) because single-use
   # pre-authorised codes, c_nonces and VP transactions must behave the same way
@@ -1126,3 +1133,4 @@ services:
 
 volumes:
   verifier-usage:
+  vault-data:
