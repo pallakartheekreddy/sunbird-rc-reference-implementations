@@ -1,0 +1,19 @@
+From 565bdae5250f8c601ffd70c3c2fa9662306cd3bc Mon Sep 17 00:00:00 2001
+From: Kartheek Palla <palla.kartheekreddy@gmail.com>
+Date: Mon, 14 Dec 2026 12:28:02 +0530
+Subject: [PATCH 3/3] chore(oid4vc-service): record that the other age_verifier
+ work is already in v2.1.1
+
+`git cherry` marks these age_verifier commits `+` because upstream landed them under
+different patch ids. Each was checked against b0deb64f by grepping the feature and
+reading its spec. Nothing further needs porting.
+
+| Feature                          | Upstream location (b0deb64f)                                                   | Spec                                                        | Verdict    |
+|----------------------------------|--------------------------------------------------------------------------------|-------------------------------------------------------------|------------|
+| Authorization-code issuance      | oid4vci.service.ts (grant: authorization_code offers), token.service.ts        | token.service.keycloak.spec.ts, oid4vci.service.spec.ts     | equivalent |
+| Issuer-type refusal              | oid4vci.service.ts (advertiseOwnCredentialsOnly + issuerDid, "elsewhere" check)| own-credentials-issuance.spec.ts                            | equivalent |
+| Over-disclosure refusal          | dcql.service.ts / oid4vp.service.ts (rejectUnrequestedDisclosures, disclosedNames from ~ segments), vct.util.ts vctSlug | unrequested-disclosure.spec.ts | equivalent |
+| ldp_vc @context / credential_def | oid4vci.service.ts metadata credential_definition['@context']; request resolved by credential_definition.type | oid4vci.service.spec.ts, oid4vci.self-service.spec.ts | equivalent |
+| Birthday expiry                  | registry-claims.util.ts validUntil, oid4vci.service.ts expirationDate, oid4vp.service.ts expiry check | registry-claims.util.spec.ts, oid4vp.service.spec.ts ('expired credentials') | equivalent |
+
+Equivalence is judged from code and spec presence, not by diffing against age_verifier.

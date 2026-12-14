@@ -19,7 +19,6 @@ import {
   json,
   startFarmCreditVerification,
   readFarmCreditVerification,
-  requestUriFromQr,
   farmCreditPolicy,
 } from './lib/stack.mjs';
 import { signIn } from './lib/keycloak.mjs';
@@ -145,7 +144,7 @@ async function authorityStatusOf(cred) {
 /** Presents the credentials this wallet already holds, and reads the bank's answer. */
 async function applyForCredit(held = wallet, disclose = {}) {
   const session = await startFarmCreditVerification(base);
-  const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+  const request = await fetchRequestObject({ qrData: session.qrData });
   const policy = await farmCreditPolicy(base);
   const presentations = {
     farmer_cred: await presentSdJwt({
@@ -357,7 +356,7 @@ describe('Agriculture — the bank consults live credential status', () => {
     // Disclosing everything this credential HAS, which is the strongest case a holder could
     // make for it. The wallet cannot disclose a claim the card does not carry.
     const session = await startFarmCreditVerification(base);
-    const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+    const request = await fetchRequestObject({ qrData: session.qrData });
     const policy = await farmCreditPolicy(base);
     const submitted = await submitMultiPresentation({
       responseUri: request.response_uri,

@@ -31,7 +31,6 @@ import {
   startFarmCreditVerification,
   farmCreditPolicy,
   readFarmCreditVerification,
-  requestUriFromQr,
 } from './lib/stack.mjs';
 import { signIn } from './lib/keycloak.mjs';
 import {
@@ -131,7 +130,7 @@ async function applyWithHolderAlgorithm(alg) {
   const land = await collect('land');
 
   const session = await startFarmCreditVerification(base);
-  const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+  const request = await fetchRequestObject({ qrData: session.qrData });
   const policy = await farmCreditPolicy(base);
   const submission = await submitMultiPresentation({
     base,

@@ -87,15 +87,17 @@ if curl -fsS -o /dev/null --max-time 5 "$BASE/gateway-health" 2>/dev/null; then
   # Adoption of the ported build is now the approved state (answer 1), so the
   # check is no longer "is it unadopted" but "is exactly one service off the
   # official baseline, and is it the pinned build we tested".
-  check "oid4vc-service runs the PINNED ported build" 'docker inspect sunbird-rc-age-oid4vc-service-1 --format "{{.Config.Image}}" | grep -q "v2.1.0-authcode\."'
-  check "every other Sunbird service still runs an official ghcr image" 'test "$(for c in registry identity credential credential-schema; do docker inspect sunbird-rc-age-$c-1 --format "{{.Config.Image}}" 2>/dev/null; done | grep -cv "^ghcr.io/sunbird-rc/")" = "0"'
+  check "oid4vc-service runs the PINNED ported build" 'docker inspect sunbird-rc-age-oid4vc-service-1 --format "{{.Config.Image}}" | grep -q "v2.1.1-b0deb64f-age\."'
+  check "every other Sunbird core service runs the same pinned v2.1.1 image" 'test "$(for c in registry identity credential credential-schema; do docker inspect sunbird-rc-age-$c-1 --format "{{.Config.Image}}" 2>/dev/null; done | grep -cv "^ghcr.io/pallakartheekreddy/sunbird-rc-")" = "0"'
   check "Keycloak is serving the age realm" '[ "$(curl -s -o /dev/null -w %{http_code} --max-time 8 $BASE/auth/realms/age/.well-known/openid-configuration)" = "200" ]'
   check "issuer advertises Keycloak first, itself second" 'curl -s --max-time 8 $BASE/.well-known/openid-credential-issuer | python3 -c "import json,sys; a=json.load(sys.stdin)[\"authorization_servers\"]; raise SystemExit(0 if len(a)==2 and \"/realms/age\" in a[0] else 1)"'
   check "issuer names itself, so a wallet issuer list is readable" 'curl -s --max-time 8 $BASE/.well-known/openid-credential-issuer | python3 -c "import json,sys; d=json.load(sys.stdin); raise SystemExit(0 if (d.get(\"display\") or [{}])[0].get(\"name\") else 1)"'
   # Anand's showcase note: only the real credential may appear in a customer-facing
   # issuer directory. The negative fixture is provisioned by the tests that need
   # it and retired again, so a clean stack advertises exactly one.
-  check "exactly ONE credential is advertised to wallets" 'curl -s --max-time 8 $BASE/.well-known/openid-credential-issuer | python3 -c "import json,sys; raise SystemExit(0 if len(json.load(sys.stdin)[\"credential_configurations_supported\"])==1 else 1)"'
+  # v2.1.1 also advertises the ldp_vc counterpart (same name, for Inji wallets): one
+  # credential in two formats. So: exactly one SD-JWT entry, all entries one name.
+  check "exactly ONE credential is advertised to wallets" 'curl -s --max-time 8 $BASE/.well-known/openid-credential-issuer | python3 -c "import json,sys; c=list(json.load(sys.stdin)[\"credential_configurations_supported\"].values()); n={x[\"display\"][0][\"name\"] for x in c}; raise SystemExit(0 if sum(x[\"format\"]==\"dc+sd-jwt\" for x in c)==1 and len(n)==1 else 1)"'
   # Each Agriculture issuer must advertise ONLY its own credential. This is the
   # check that keeps the demo requirement honest: an Age credential appearing in
   # the Agriculture issuer directory is exactly what DEMO.md's quality gate
@@ -253,67 +255,17 @@ head_ '8. Data model matches the approved design'
 check "deploy/.env points the registry at the shared database" 'grep -q "^AGE_REGISTRY_JDBC=jdbc:postgresql://db:5432/registry$" deploy/.env'
 gone "no per-use-case database remains" 'docker compose -f deploy/docker-compose.yml exec -T db psql -U postgres -At -c "select datname from pg_database" 2>/dev/null | grep -qxE "age|agriculture|education"'
 
-head_ '9. Fork: the prepared oid4vc-service port'
+head_ '9. Fork: upstream v2.1.1 + Authority'
 if [ -d "$FORK/.git" ]; then
-  check "fork main is untouched (== origin/main)" 'git -C "$FORK" rev-parse main | grep -q "$(git -C "$FORK" rev-parse origin/main)"'
-  check "fork main sits on the v2.1.0 tag" 'git -C "$FORK" rev-parse main | grep -q "$(git -C "$FORK" rev-parse v2.1.0)"'
-  # Exact count on purpose: the port is meant to stay narrow, so an unexplained
-  # extra commit should show up here rather than in review. Raise it deliberately
-  # when the port legitimately grows.
-  # Raised from 4 to 5 deliberately. The fifth commit lets an issuer advertise
-  # only the credentials it authored: credential-schema's /oid4vci-configs is
-  # deployment-wide and takes no filter, so with two Agriculture registries
-  # sharing one schema service every issuer advertised all three published
-  # credentials. No configuration could scope it.
-  #
-  # Raised from 5 to 7 for Anand's Education review. The sixth closes the hole
-  # that fifth one left: it narrowed advertised METADATA only, so the credential
-  # endpoint went on issuing any published type and an institution could be made
-  # to sign another institution's credential. It also refuses a disclosure the
-  # request did not ask for, rather than dropping it downstream. The seventh
-  # fixes the wiring that made the second of those inert on the keyed vp_token
-  # path — see the commit, which explains why the unit tests missed it.
-  # Counted from the patch series rather than restated as a literal. The literal was
-  # wrong before this iteration — it said 7 while the branch already carried 8 — and a
-  # number kept in two places drifts silently the first time a patch is added.
-  check "the port branch has one commit per committed patch" '[ "$(git -C "$FORK" log --oneline v2.1.0..oid4vc-keycloak-as-v2.1.0 | wc -l | tr -d " ")" = "$(ls patches/oid4vc-service/000*.patch | wc -l | tr -d " ")" ]'
-  # The tag compose asks for, whatever it currently is: reading it from compose
-  # rather than repeating it here is what stops this check drifting into
-  # asserting a build nothing uses.
-  check "the image compose pins is actually built" 'docker images -q "$(python3 -c "import re,sys; print(re.search(r\"sunbird-rc-oid4vc-service:v2\\.1\\.0-authcode\\.[0-9a-f]+\", open(\"deploy/docker-compose.yml\").read()).group(0))")" | grep -q .'
-  # The two guarantees the Education review sent back, asserted on the RUNNING
-  # containers rather than on the source: both are single flags, and a flag that
-  # is right in the compose file and unset in the container is exactly the
-  # failure this catches.
+  check "the core branch is upstream v2.1.1 (b0deb64f) plus the patch series" '[ "$(git -C "$FORK" log --oneline b0deb64f..age-sandbox-core | wc -l | tr -d " ")" = "$(ls patches/oid4vc-service/000*.patch | wc -l | tr -d " ")" ]'
+  check "the images compose pins are actually built" 'for i in sunbird-rc-core sunbird-rc-identity-service sunbird-rc-credential-schema sunbird-rc-credentials-service sunbird-rc-oid4vc-service; do docker images -q "ghcr.io/pallakartheekreddy/$i:$(sed -n "s/^CORE_IMAGE_TAG=\([^@]*\).*/\1/p" deploy/env.example)" | grep -q . || exit 1; done'
   check "an issuer is restricted to its own credential type" 'for c in school college university; do docker compose -f deploy/docker-compose.yml exec -T "oid4vc-$c" printenv ADVERTISE_OWN_CREDENTIALS_ONLY 2>/dev/null | grep -qx true || exit 1; done'
   check "an unrequested disclosure is refused, not dropped" 'for c in oid4vc-service oid4vc-bank oid4vc-university-vp oid4vc-employer-vp; do docker compose -f deploy/docker-compose.yml exec -T "$c" printenv REJECT_UNREQUESTED_DISCLOSURES 2>/dev/null | grep -qx true || exit 1; done'
-  # Anand's review asked that a reviewer be able to rebuild the pinned image from
-  # shared source. The fork branch cannot be published — its only remote is
-  # upstream Sunbird RC — so the commits travel as patches on this branch, and
-  # these checks are what stop that copy drifting from the image we actually run.
-  check "the oid4vc patch series is committed" '[ "$(ls patches/oid4vc-service/000*.patch 2>/dev/null | wc -l | tr -d " ")" = "9" ]'
+  check "the oid4vc patch series is committed" '[ "$(ls patches/oid4vc-service/000*.patch 2>/dev/null | wc -l | tr -d " ")" = "3" ]'
   check "the patch series has apply-and-build instructions" 'grep -q "docker build --platform linux/amd64" patches/oid4vc-service/README.md && grep -q "^git am " patches/oid4vc-service/README.md'
-  # The tag compose pins must BE the last patch's commit, not merely look like a
-  # sha: a patch series that stops one commit short of the running image is the
-  # exact failure this is here to catch, and nothing else would notice it.
-  check "the last patch is the commit the pinned image names" 'python3 -c "
-import glob, re, sys
-last = sorted(glob.glob(\"patches/oid4vc-service/000*.patch\"))[-1]
-sha = None
-for line in open(last, encoding=\"utf-8\", errors=\"replace\"):
-    if line.startswith(\"From \"):
-        sha = line.split()[1]
-        break
-pinned = re.search(r\"v2\.1\.0-authcode\.([0-9a-f]+)\", open(\"deploy/docker-compose.yml\").read()).group(1)
-sys.exit(0 if sha and sha.startswith(pinned) else 1)"'
-  check "the patch series records the shared upstream base" 'grep -q "2ade66c24afc2d5da7d05121e9cbbd082ba83cd1" patches/oid4vc-service/README.md'
-  # Committed patches are source, and source is where a credential gets pasted by
-  # accident. The repo-wide secret backstop does not know this directory exists.
-  # The value must be a QUOTED literal. Unquoted, the pattern matches ordinary source
-  # such as `client_secret: clientSecret` — a variable reference, not a pasted
-  # credential — and a backstop that cries wolf is one people start ignoring.
+  check "the patch series records the upstream base" 'grep -q "b0deb64f" patches/oid4vc-service/README.md'
   gone "no private key or credential value in the patches" 'grep -rqE "BEGIN [A-Z ]*PRIVATE KEY|(password|secret|api[_-]?key)[\"'"'"' ]*[:=][[:space:]]*[\"'"'"'][A-Za-z0-9+/]{12,}" patches/oid4vc-service/'
-  check "the ported build is pinned by source commit in its tag" 'grep -qE "sunbird-rc-oid4vc-service:v2.1.0-authcode\.[0-9a-f]{7,}" deploy/docker-compose.yml'
+  check "the core images are pinned by tag in compose" 'grep -q "CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age" deploy/docker-compose.yml'
 else
   skip "fork checks" "no checkout at $FORK — set SUNBIRD_RC_CORE_PATH"
 fi

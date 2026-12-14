@@ -547,7 +547,7 @@ describe('the credential artefact', () => {
     const { header, payload, disclosures } = parseCredential(credential);
 
     // The media type is what makes this an SD-JWT VC rather than a plain JWT.
-    assert.equal(header.typ, 'vc+sd-jwt');
+    assert.equal(header.typ, 'dc+sd-jwt');
     assert.equal(header.alg, 'ES256', 'the approved signing algorithm');
 
     // Selective disclosure: the payload carries salted digests, and the claim
@@ -600,10 +600,17 @@ describe('the customer-facing issuer directory', () => {
     const configurations = Object.entries(metadata.credential_configurations_supported || {});
     const offered = configurations.filter(([, c]) => !/unlisted/i.test(c.display?.[0]?.name || ''));
 
-    assert.equal(offered.length, 1,
-      `expected one advertised credential, got ${offered.length}: ${offered.map(([id]) => id).join(', ')}`);
-    const [, configuration] = offered[0];
-    assert.equal(configuration.format, 'vc+sd-jwt');
+    // v2.1.1 also advertises the ldp_vc counterpart (the separate "age-w3c" schema,
+    // same name, for Inji wallets). That is one credential in two formats, not a
+    // menu: exactly one SD-JWT entry, and every entry carries the same name.
+    const sdJwt = offered.filter(([, c]) => c.format === 'dc+sd-jwt');
+    assert.equal(sdJwt.length, 1,
+      `expected one advertised SD-JWT credential, got ${sdJwt.length}: ${offered.map(([id]) => id).join(', ')}`);
+    assert.equal(new Set(offered.map(([, c]) => c.display?.[0]?.name)).size, 1,
+      'every advertised entry must be the same credential');
+    assert.ok(offered.every(([, c]) => ['dc+sd-jwt', 'ldp_vc'].includes(c.format)));
+    const [, configuration] = sdJwt[0];
+    assert.equal(configuration.format, 'dc+sd-jwt');
     assert.match(configuration.display?.[0]?.name || '', /age/i);
   });
 });

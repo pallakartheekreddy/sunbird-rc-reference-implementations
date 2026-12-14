@@ -29,7 +29,6 @@ import {
   readVerification,
   readFarmCreditVerification,
   cancelFarmCreditVerification,
-  requestUriFromQr,
   cancelVerification,
   ensureNegativeFixture,
   retireNegativeFixture,
@@ -174,7 +173,7 @@ async function walletWithBothCredentials(fixture, { holder: existing } = {}) {
 /** Runs one full two-credential presentation and returns the bank's answer. */
 async function applyForCredit({ holder, farmer, land, landHolder, disclose }) {
   const session = await startFarmCreditVerification(base);
-  const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+  const request = await fetchRequestObject({ qrData: session.qrData });
 
   const presentations = {};
   presentations[FARMER_ID] = await presentSdJwt({
@@ -314,7 +313,7 @@ describe('the credentials', () => {
     const land = parseSdJwt(wallet.land);
 
     for (const [which, parsed] of [['farmer', farmer], ['land', land]]) {
-      assert.equal(parsed.header.typ, 'vc+sd-jwt', `${which} media type`);
+      assert.equal(parsed.header.typ, 'dc+sd-jwt', `${which} media type`);
       assert.equal(parsed.header.alg, 'ES256', `${which} algorithm`);
       assert.ok(parsed.payload.cnf?.jwk, `${which} must be holder-bound`);
     }
@@ -527,7 +526,7 @@ describe('verification failures: REJECTED / UNABLE TO VERIFY', () => {
     // ROLE: the Land Registry is not trusted to issue the farmer credential.
     const wallet = await walletWithBothCredentials(FIXTURES.eligiblePaddy);
     const session = await startFarmCreditVerification(base);
-    const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+    const request = await fetchRequestObject({ qrData: session.qrData });
     const swapped = await presentSdJwt({
       credential: wallet.land,
       disclose: ['farmerReference'],
@@ -551,7 +550,7 @@ describe('no data shared', () => {
   test('a farmer who declines is reported as declined, not as a failure', async () => {
     guard();
     const session = await startFarmCreditVerification(base);
-    const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+    const request = await fetchRequestObject({ qrData: session.qrData });
     const submission = await declinePresentation({ base, responseUri: request.response_uri, state: request.state });
     assert.ok(submission.status < 500, `declining must not fault the service, got ${submission.status}`);
 
@@ -566,7 +565,7 @@ describe('no data shared', () => {
     guard();
     const wallet = await walletWithBothCredentials(FIXTURES.eligiblePaddy);
     const session = await startFarmCreditVerification(base);
-    const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+    const request = await fetchRequestObject({ qrData: session.qrData });
 
     const cancelled = await cancelVerification(base, session.sessionId);
     assert.equal(cancelled.body.state, 'cancelled');
@@ -609,7 +608,7 @@ describe('the endpoints the bank page itself uses', () => {
     guard();
     const wallet = await walletWithBothCredentials(FIXTURES.eligiblePaddy);
     const session = await startFarmCreditVerification(base);
-    const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+    const request = await fetchRequestObject({ qrData: session.qrData });
     const presentations = {
       [FARMER_ID]: await presentSdJwt({
         credential: wallet.farmer,
@@ -732,7 +731,7 @@ describe('trust: a valid credential from an issuer outside the allowlist', () =>
         const forged = (await collectCredential({ base: offer.issuerBase, offer, holder: good.holder })).credential;
 
         const session = await startFarmCreditVerification(base);
-        const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+        const request = await fetchRequestObject({ qrData: session.qrData });
         const policy = await farmCreditPolicy(base);
         const presentations = {
           [FARMER_ID]: await presentSdJwt({

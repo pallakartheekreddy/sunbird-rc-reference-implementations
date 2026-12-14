@@ -268,7 +268,16 @@ export function forgeDisclosureValue(disclosure, newValue) {
  * The `base` + `transactionId` form is kept because the Age tests use it and the
  * age signer is served from the root.
  */
-export async function fetchRequestObject({ base, transactionId, requestUri }) {
+export async function fetchRequestObject({ base, transactionId, requestUri, qrData }) {
+  // v2.1.1 puts the signed request object IN the QR (`request=<jws>`); v2.1.0
+  // put a `request_uri` there. A wallet takes whichever the QR carries.
+  if (qrData) {
+    const params = new URL(qrData.replace(/^openid4vp:\/\//, 'https://placeholder/')).searchParams;
+    const inline = params.get('request');
+    if (inline) return { jws: inline, ...jose.decodeJwt(inline) };
+    requestUri = params.get('request_uri');
+    if (!requestUri) throw new Error(`neither request nor request_uri in the QR: ${String(qrData).slice(0, 120)}`);
+  }
   const url = requestUri || `${base}/vp/request-object/${transactionId}`;
   const res = await fetch(url, {
     headers: { accept: 'application/oauth-authz-req+jwt' },

@@ -2,7 +2,7 @@
 #
 #   cp env.example .env && docker compose up -d && ../scripts/bootstrap.sh
 #
-# Everything Sunbird RC is PULLED at the pinned release (v2.1.0) — no core
+# Everything Sunbird RC is PULLED at the pinned release (v2.1.1 + Authority, b0deb64f) — no core
 # checkout required. Only the two thin services this iteration adds are built
 # from source.
 #
@@ -78,7 +78,7 @@ services:
   # No Keycloak in this stack, so registry auth is off and age-issuer is the
   # only writer.
   registry:
-    image: ghcr.io/sunbird-rc/sunbird-rc-core:${RELEASE_VERSION:-v2.1.0}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-core:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     platform: linux/amd64
     restart: unless-stopped
     depends_on:
@@ -111,7 +111,7 @@ services:
       start_period: 240s
 
   identity:
-    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:${RELEASE_VERSION:-v2.1.0}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-identity-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     platform: linux/amd64
     restart: unless-stopped
     depends_on:
@@ -140,7 +140,7 @@ services:
       retries: 30
 
   credential-schema:
-    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:${RELEASE_VERSION:-v2.1.0}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-credential-schema:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     platform: linux/amd64
     restart: unless-stopped
     depends_on:
@@ -159,7 +159,7 @@ services:
       retries: 30
 
   credential:
-    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:${RELEASE_VERSION:-v2.1.0}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-credentials-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     platform: linux/amd64
     restart: unless-stopped
     depends_on:
@@ -176,10 +176,14 @@ services:
       - CREDENTIAL_SERVICE_BASE_URL=http://credential:3000
       - ENABLE_AUTH=false
       - QR_TYPE=W3C_VC
-      # Revocation infrastructure is out of scope for the showcase (PRODUCT).
-      # Left off knowingly: it means oid4vc-service's `revocation: OK` is a
-      # default rather than a real status-list check. Recorded as a limitation.
-      - STATUS_LIST_ENABLED=false
+      # v2.1.1 reports `revocation` honestly: with status lists off, a presented
+      # credential is NOT_CHECKED (v2.1.0 reported a default OK), and the verifier
+      # here requires OK. So the lists are on: every credential carries a status
+      # entry and verification reads the list.
+      - STATUS_LIST_ENABLED=true
+      # With lists on, a VC 1.1 ldp_vc request (what the Authority Service and
+      # oid4vc-service send) is refused with a 400 unless converted to VC 2.0.
+      - STATUS_LIST_CREDENTIAL_VERSION=2.0
     healthcheck:
       test: ['CMD-SHELL', 'curl -f http://localhost:3000/health || exit 1']
       interval: 10s
@@ -297,10 +301,10 @@ services:
       timeout: 5s
       retries: 20
 
-  # The OpenID4VCI / OpenID4VP protocol façade. Native to v2.1.0 — this is why
+  # The OpenID4VCI / OpenID4VP protocol façade. Native to v2.1.1 — this is why
   # the architecture needs no standards adapter.
   oid4vc-service:
-    image: ${OID4VC_IMAGE:-sunbird-rc-oid4vc-service:v2.1.0-authcode.714a8464}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     # NO platform pin, unlike registry/identity/credential: those are upstream
     # images published for amd64 only. This one is BUILT FROM SOURCE, so it is
     # whatever the machine that built it is -- arm64 on a Mac, amd64 on the
@@ -355,7 +359,7 @@ services:
       CORS_ALLOWED_ORIGINS: ${PUBLIC_URL:-http://localhost}
       # --- wallet-driven issuance (charter Flow 1) --------------------------
       # Presence of KEYCLOAK_PUBLIC_URL is the switch. Unset it and this build
-      # behaves exactly like released v2.1.0: pre-authorised issuance only, and
+      # behaves exactly like released v2.1.1: pre-authorised issuance only, and
       # metadata advertising only itself as the authorization server. That
       # opt-in shape is one of Anand's conditions for approving the capability.
       KEYCLOAK_PUBLIC_URL: ${PUBLIC_URL:-http://localhost}/auth
@@ -398,7 +402,7 @@ services:
   # could also issue would be a fifth issuer nobody asked for, and it would appear
   # in wallet issuer directories.
   oid4vc-bank:
-    image: ${OID4VC_IMAGE:-sunbird-rc-oid4vc-service:v2.1.0-authcode.714a8464}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
       identity:
@@ -456,7 +460,7 @@ services:
   # read a land record (DESIGN §4).
 
   oid4vc-farmer:
-    image: ${OID4VC_IMAGE:-sunbird-rc-oid4vc-service:v2.1.0-authcode.714a8464}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
       credential:
@@ -523,7 +527,7 @@ services:
       retries: 30
 
   oid4vc-land:
-    image: ${OID4VC_IMAGE:-sunbird-rc-oid4vc-service:v2.1.0-authcode.714a8464}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
       credential:
@@ -601,7 +605,7 @@ services:
   # the request_uri inside a QR resolves back to the instance that signed it.
 
   oid4vc-university-vp:
-    image: ${OID4VC_IMAGE:-sunbird-rc-oid4vc-service:v2.1.0-authcode.714a8464}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
       identity:
@@ -641,7 +645,7 @@ services:
       retries: 30
 
   oid4vc-employer-vp:
-    image: ${OID4VC_IMAGE:-sunbird-rc-oid4vc-service:v2.1.0-authcode.714a8464}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
       identity:
@@ -695,7 +699,7 @@ services:
   # the learner's own access token. None of them is handed a learnerId by anyone.
 
   oid4vc-school:
-    image: ${OID4VC_IMAGE:-sunbird-rc-oid4vc-service:v2.1.0-authcode.714a8464}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
       credential:
@@ -758,7 +762,7 @@ services:
       retries: 30
 
   oid4vc-college:
-    image: ${OID4VC_IMAGE:-sunbird-rc-oid4vc-service:v2.1.0-authcode.714a8464}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
       credential:
@@ -821,7 +825,7 @@ services:
       retries: 30
 
   oid4vc-university:
-    image: ${OID4VC_IMAGE:-sunbird-rc-oid4vc-service:v2.1.0-authcode.714a8464}
+    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
       credential:

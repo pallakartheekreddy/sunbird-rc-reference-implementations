@@ -21,6 +21,7 @@
 
 import test, { before, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import * as jose from 'jose';
 import { deployEnv, requireStack, json, issueOfferFor, startVerification, readVerification } from './lib/stack.mjs';
 import { signIn, WALLET_CLIENT_ID } from './lib/keycloak.mjs';
 import {
@@ -150,6 +151,36 @@ describe('Flow 1 — the citizen signs in and the wallet fetches the credential'
     assert.ok(boundJwk, 'a wallet-fetched credential must still carry cnf');
     assert.equal(boundJwk.x, holder.publicJwk.x, 'bound to THIS wallet key');
     assert.equal(boundJwk.y, holder.publicJwk.y);
+  });
+
+  test('two wallets signed in as the same citizen each get their own credential', async () => {
+    guard();
+    // Two devices, one person, at the same moment. Each issuance must be bound to
+    // its own wallet key; one must not be handed the other's holder binding.
+    // The two sign-ins are sequential on purpose: Keycloak itself rejects one of two
+    // simultaneous logins of the same user (observed), which is not what this tests.
+    // The issuances, which are what the issuer serves, run concurrently.
+    const signInAs = () => signIn({ authorizationServer: REALM, redirectUri: REDIRECT_URI, username: ADULT.username, password: demoPassword, scope: walletScope() });
+    const sessionA = await signInAs();
+    const sessionB = await signInAs();
+    assert.ok(sessionA.accessToken && sessionB.accessToken, 'both sign-ins must succeed');
+    const issue = async (session) => {
+      const holder = await createHolder();
+      const { credential } = await requestCredential({
+        base,
+        token: { access_token: session.accessToken },
+        holder,
+        extra: { credential_configuration_id: configurationId },
+      });
+      return { holder, credential };
+    };
+    const [a, b] = await Promise.all([issue(sessionA), issue(sessionB)]);
+    assert.ok(a.credential && b.credential, 'both wallets must receive a credential');
+    const thumbprint = (credential) => jose.calculateJwkThumbprint(parseSdJwt(credential).payload.cnf.jwk);
+    const [ta, tb] = await Promise.all([thumbprint(a.credential), thumbprint(b.credential)]);
+    assert.notEqual(ta, tb, 'each credential is bound to its own wallet key');
+    assert.equal(ta, await jose.calculateJwkThumbprint(a.holder.publicJwk));
+    assert.equal(tb, await jose.calculateJwkThumbprint(b.holder.publicJwk));
   });
 
   test('the credential the wallet fetched is one the verifier accepts', async () => {

@@ -530,22 +530,6 @@ export function cancelFarmCreditVerification(base, sessionId) {
   return json(`${base}/api/verifier/agriculture/sessions/${sessionId}/cancel`, { method: 'POST' });
 }
 
-/**
- * The request-object URL out of a session's QR, which is where a wallet gets it.
- *
- * Needed because the two verifier parties are served by two signer instances on
- * different path prefixes. Reading it from the QR means a test cannot be right
- * about the age signer and wrong about the bank's, which is what rebuilding the
- * URL from PUBLIC_URL would do.
- */
-export function requestUriFromQr(qrData) {
-  const uri = new URL(qrData.replace(/^openid4vp:\/\//, 'https://placeholder/')).searchParams.get(
-    'request_uri',
-  );
-  if (!uri) throw new Error(`no request_uri in the QR: ${String(qrData).slice(0, 120)}`);
-  return uri;
-}
-
 /** Starts a verifier session: the QR the wallet would scan. */
 export function startVerification(base) {
   return ok('start verification', json(`${base}/api/verifier/sessions`, { method: 'POST' }));

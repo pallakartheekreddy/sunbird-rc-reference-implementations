@@ -39,7 +39,6 @@ import {
   startEducationVerification,
   readEducationVerification,
   educationPolicy,
-  requestUriFromQr,
 } from './lib/stack.mjs';
 import { signIn } from './lib/keycloak.mjs';
 import {
@@ -189,7 +188,7 @@ describe('Flow 3 — the learner signs in once and the wallet fetches all three'
     for (const role of ROLES) {
       const { credential, format } = await collect(role, session, holder);
       assert.ok(credential, `${role} issued nothing`);
-      assert.equal(format, 'vc+sd-jwt');
+      assert.equal(format, 'dc+sd-jwt');
       const values = disclosableValues(credential);
       assert.equal(values.learnerId, PRIYA.learnerId, `${role} named the wrong learner`);
     }
@@ -457,7 +456,7 @@ describe('Flow 3 — a mismatched set, collected by the wallet itself', () => {
     for (const policyName of ['masters', 'job']) {
       const policy = await educationPolicy(base, policyName);
       const vp = await startEducationVerification(base, policyName);
-      const request = await fetchRequestObject({ requestUri: requestUriFromQr(vp.qrData) });
+      const request = await fetchRequestObject({ qrData: vp.qrData });
       const presentations = {};
       for (const role of ROLES) {
         presentations[ROLE_IDS[role]] = await presentSdJwt({
@@ -509,7 +508,7 @@ describe('Flow 3 — a mismatched set, collected by the wallet itself', () => {
     for (const policyName of ['masters', 'job']) {
       const policy = await educationPolicy(base, policyName);
       const session = await startEducationVerification(base, policyName);
-      const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+      const request = await fetchRequestObject({ qrData: session.qrData });
       const presentations = {};
       for (const role of ROLES) {
         presentations[ROLE_IDS[role]] = await presentSdJwt({

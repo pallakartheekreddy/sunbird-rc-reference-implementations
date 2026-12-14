@@ -29,7 +29,6 @@ import {
   educationPolicy,
   readEducationVerification,
   cancelEducationVerification,
-  requestUriFromQr,
   ensureNegativeFixture,
   retireNegativeFixture,
   NEGATIVE_SCHOOL_FIXTURE,
@@ -207,7 +206,7 @@ async function presentTo(
   { holder, credentials, disclose, holders = {}, omit = [], algs = {}, tamper = {} },
 ) {
   const session = await startEducationVerification(base, policy);
-  const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+  const request = await fetchRequestObject({ qrData: session.qrData });
 
   const presentations = {};
   for (const role of ['school', 'college', 'university']) {
@@ -361,8 +360,8 @@ describe('one learner, one wallet, two answers', () => {
     // exact defect Iteration 02 shipped and then fixed for the bank.
     const masters = await startEducationVerification(base, 'masters');
     const job = await startEducationVerification(base, 'job');
-    const mastersRequest = await fetchRequestObject({ requestUri: requestUriFromQr(masters.qrData) });
-    const jobRequest = await fetchRequestObject({ requestUri: requestUriFromQr(job.qrData) });
+    const mastersRequest = await fetchRequestObject({ qrData: masters.qrData });
+    const jobRequest = await fetchRequestObject({ qrData: job.qrData });
     assert.match(mastersRequest.client_id, /^did:web:/);
     assert.match(jobRequest.client_id, /^did:web:/);
     assert.notEqual(mastersRequest.client_id, jobRequest.client_id);
@@ -466,7 +465,7 @@ describe('what the portals must refuse', () => {
     // separate issuer identities load-bearing rather than decorative.
     const wallet = await walletWithThreeCredentials(FIXTURES.bothPolicies);
     const session = await startEducationVerification(base, 'masters');
-    const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+    const request = await fetchRequestObject({ qrData: session.qrData });
     const presentations = {
       [SCHOOL_ID]: await presentSdJwt({
         credential: wallet.credentials.school,
@@ -599,7 +598,7 @@ describe('what the portals must refuse', () => {
   test('a learner who declines discloses nothing and gets no decision', async () => {
     guard();
     const session = await startEducationVerification(base, 'masters');
-    const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+    const request = await fetchRequestObject({ qrData: session.qrData });
     await declinePresentation({ base, state: request.state, responseUri: request.response_uri });
     const result = (await readEducationVerification(base, 'masters', session.sessionId)).body;
     assert.ok(['declined', 'waiting'].includes(result.state), `unexpected state ${result.state}`);
@@ -755,7 +754,7 @@ describe('tampering and replay, over three credentials', () => {
     // state being consumed.
     const wallet = await walletWithThreeCredentials(FIXTURES.bothPolicies);
     const session = await startEducationVerification(base, 'masters');
-    const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+    const request = await fetchRequestObject({ qrData: session.qrData });
     const presentations = {};
     for (const role of ['school', 'college', 'university']) {
       presentations[ROLE_IDS[role]] = await presentSdJwt({
@@ -794,9 +793,9 @@ describe('tampering and replay, over three credentials', () => {
     // more tempting: the learner really does present the same cards to both.
     const wallet = await walletWithThreeCredentials(FIXTURES.bothPolicies);
     const employer = await startEducationVerification(base, 'job');
-    const employerRequest = await fetchRequestObject({ requestUri: requestUriFromQr(employer.qrData) });
+    const employerRequest = await fetchRequestObject({ qrData: employer.qrData });
     const admissions = await startEducationVerification(base, 'masters');
-    const admissionsRequest = await fetchRequestObject({ requestUri: requestUriFromQr(admissions.qrData) });
+    const admissionsRequest = await fetchRequestObject({ qrData: admissions.qrData });
 
     const presentations = {};
     for (const role of ['school', 'college', 'university']) {

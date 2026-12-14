@@ -1,7 +1,7 @@
-From 714a8464ab7811244b06ca43ae5cb8589bfe20f0 Mon Sep 17 00:00:00 2001
+From beb6a5756b713c55a2add67e548194507e3bd373 Mon Sep 17 00:00:00 2001
 From: Kartheek Palla <palla.kartheekreddy@gmail.com>
 Date: Mon, 21 Sep 2026 12:59:47 +0530
-Subject: [PATCH] feat(oid4vc-service): acquire Authority tokens, and renew
+Subject: [PATCH 2/3] feat(oid4vc-service): acquire Authority tokens, and renew
  them before they expire
 
 The Authority claim source read a bearer token from AUTHORITY_TOKEN and sent it
@@ -650,10 +650,10 @@ index f677510f..233549d8 100644
        // A 404 here is a profile or binding that does not exist, which is a
        // configuration fault. "No record for this subject" is decided in findRecord
 diff --git a/services/oid4vc-service/src/config/configuration.ts b/services/oid4vc-service/src/config/configuration.ts
-index d51642a5..daf2eadf 100644
+index ed46d3b6..43f9ed6f 100644
 --- a/services/oid4vc-service/src/config/configuration.ts
 +++ b/services/oid4vc-service/src/config/configuration.ts
-@@ -122,8 +122,22 @@ const RESERVED_SOURCE_NAMES = new Set(['registry', 'none', 'authority']);
+@@ -132,8 +132,22 @@ const RESERVED_SOURCE_NAMES = new Set(['registry', 'none', 'authority']);
  export interface AuthorityConfig {
    /** The Authority Service. Its presence is what declares this source usable. */
    baseUrl: string;
@@ -677,7 +677,7 @@ index d51642a5..daf2eadf 100644
    /** Credential schemaId or name -> Authority credential profile id. */
    profileMap: Record<string, string>;
    /** The record field a holder's subject identifier is matched against. */
-@@ -438,6 +452,10 @@ export const loadConfig = (): Oid4vcConfig => ({
+@@ -462,6 +476,10 @@ export const loadConfig = (): Oid4vcConfig => ({
    authority: {
      baseUrl: (process.env.AUTHORITY_BASE_URL || '').trim(),
      token: process.env.AUTHORITY_TOKEN || undefined,
@@ -688,6 +688,3 @@ index d51642a5..daf2eadf 100644
      profileMap: parseStringMap(
        process.env.AUTHORITY_PROFILE_MAP || '',
        'AUTHORITY_PROFILE_MAP',
--- 
-2.39.5 (Apple Git-154)
-

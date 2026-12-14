@@ -30,7 +30,6 @@ import {
   json,
   startFarmCreditVerification,
   readFarmCreditVerification,
-  requestUriFromQr,
   farmCreditPolicy,
 } from './lib/stack.mjs';
 import { signIn, WALLET_CLIENT_ID } from './lib/keycloak.mjs';
@@ -376,7 +375,7 @@ describe('Flow 2 — a mismatched pair, collected by the wallet itself', () => {
 
     // Present them to the bank exactly as the wallet would.
     const session = await startFarmCreditVerification(base);
-    const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+    const request = await fetchRequestObject({ qrData: session.qrData });
     const policy = await farmCreditPolicy(base);
     const presentations = {
       farmer_cred: await presentSdJwt({
