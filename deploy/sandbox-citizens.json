@@ -1,0 +1,50 @@
+[
+  {
+    "citizenId": "AGE-000001",
+    "username": "citizen.meera",
+    "firstName": "Meera",
+    "lastName": "Nair"
+  },
+  {
+    "citizenId": "AGE-000002",
+    "username": "citizen.arjun",
+    "firstName": "Arjun",
+    "lastName": "Das"
+  },
+  {
+    "citizenId": "AGE-000003",
+    "username": "citizen.nikhil",
+    "firstName": "Nikhil",
+    "lastName": "Rao"
+  },
+  {
+    "citizenId": "AGE-000004",
+    "username": "citizen.sana",
+    "firstName": "Sana",
+    "lastName": "Iqbal"
+  },
+  {
+    "citizenId": "AGE-000005",
+    "username": "citizen.leela",
+    "firstName": "Leela",
+    "lastName": "Menon"
+  },
+  {
+    "citizenId": "AGE-000006",
+    "username": "citizen.alex",
+    "firstName": "Alex",
+    "lastName": "Moreau"
+  },
+  {
+    "citizenId": "AGE-000007",
+    "username": "citizen.dana",
+    "firstName": "Dana",
+    "lastName": "Okafor"
+  },
+  {
+    "citizenId": "AGE-000008",
+    "username": "citizen.priya",
+    "firstName": "Priya",
+    "lastName": "Sharma"
+  }
+]

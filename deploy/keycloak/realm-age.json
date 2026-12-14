@@ -202,6 +202,70 @@
       ]
     },
     {
+      "username": "citizen.leela",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Leela",
+      "lastName": "Menon",
+      "attributes": {
+        "citizenId": [
+          "AGE-000005"
+        ]
+      },
+      "email": "citizen-leela@citizens.invalid",
+      "realmRoles": [
+        "default-roles-age"
+      ]
+    },
+    {
+      "username": "citizen.alex",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Alex",
+      "lastName": "Moreau",
+      "attributes": {
+        "citizenId": [
+          "AGE-000006"
+        ]
+      },
+      "email": "citizen-alex@citizens.invalid",
+      "realmRoles": [
+        "default-roles-age"
+      ]
+    },
+    {
+      "username": "citizen.dana",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Dana",
+      "lastName": "Okafor",
+      "attributes": {
+        "citizenId": [
+          "AGE-000007"
+        ]
+      },
+      "email": "citizen-dana@citizens.invalid",
+      "realmRoles": [
+        "default-roles-age"
+      ]
+    },
+    {
+      "username": "citizen.priya",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Priya",
+      "lastName": "Sharma",
+      "attributes": {
+        "citizenId": [
+          "AGE-000008"
+        ]
+      },
+      "email": "citizen-priya@citizens.invalid",
+      "realmRoles": [
+        "default-roles-age"
+      ]
+    },
+    {
       "username": "citizen.unmapped",
       "enabled": true,
       "emailVerified": true,

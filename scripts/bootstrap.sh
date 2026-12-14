@@ -549,13 +549,12 @@ case "$PUBLIC" in
     done ;;
 esac
 
-for u in citizen.meera citizen.arjun citizen.nikhil citizen.sana citizen.unmapped; do
-  if kcadm set-password -r age --username "$u" --new-password "$CITIZEN_PASSWORD" >/dev/null 2>&1; then
-    green "$u ready"
-  else
-    warn "could not set the password for $u"
-  fi
-done
+# citizen.unmapped has no citizenId on purpose; it is not a sandbox citizen.
+if kcadm set-password -r age --username citizen.unmapped --new-password "$CITIZEN_PASSWORD" >/dev/null 2>&1; then
+  green "citizen.unmapped ready"
+else
+  warn "could not set the password for citizen.unmapped"
+fi
 
 # Every realm whose users carry an attribute has to ALLOW unmanaged attributes, and
 # none of them does by default.
@@ -588,6 +587,28 @@ json.dump(d, open(p, "w"))
   fi
   rm -f "/tmp/kc-profile-$r.json"
 done
+
+# The sandbox citizens (deploy/sandbox-citizens.json). Created HERE, after the profile
+# PUT above, because users created before unmanagedAttributePolicy=ENABLED lose citizenId.
+# fd 3: `docker exec` would otherwise swallow the rest of the list from stdin.
+while IFS=$'\t' read -u 3 -r u cid fn ln; do
+  if [ -z "$(kcadm get users -r age -q "username=$u" --fields id 2>/dev/null | tr -d '[:space:][]{}')" ]; then
+    kcadm create users -r age -s "username=$u" -s enabled=true -s "firstName=$fn" -s "lastName=$ln" \
+      -s "attributes.citizenId=[\"$cid\"]" >/dev/null 2>&1 \
+      && green "$u created" || warn "could not create $u"
+  else
+    info "$u already present"
+  fi
+  if kcadm set-password -r age --username "$u" --new-password "$CITIZEN_PASSWORD" >/dev/null 2>&1; then
+    green "$u ready"
+  else
+    warn "could not set the password for $u"
+  fi
+done 3< <(python3 -c '
+import json, sys
+for c in json.load(open(sys.argv[1])):
+    print("\t".join([c["username"], c["citizenId"], c["firstName"], c["lastName"]]))
+' "$ROOT/deploy/sandbox-citizens.json")
 
 # Iteration 02's farmers, in their own realm. The same generated password: it is
 # a demo secret that lives only in deploy/.env, and a second one would be a

@@ -174,6 +174,7 @@ print(t.year - b.year - ((t.month, t.day) < (b.month, b.day)))
 
 seed_aged AGE-000006 15 'Alex Moreau' 'Male'   'aged 15: under both thresholds, expects DENIED at 16+'
 seed_aged AGE-000007 17 'Dana Okafor' 'Female' 'aged 17: APPROVED at 16+, DENIED at 18+'
+seed_aged AGE-000008 16 'Priya Sharma' 'Female' 'aged 16: APPROVED at 16+, DENIED at 18+'
 
 TOTAL="$(curl -fsS -X POST "$REG/AgeCitizen/search" -H 'content-type: application/json' -d '{"filters":{}}' \
   | python3 -c 'import json,sys; d=json.load(sys.stdin); print(len(d if isinstance(d,list) else d.get("data",[])))')"
