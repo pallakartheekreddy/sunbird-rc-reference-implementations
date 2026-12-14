@@ -184,6 +184,7 @@ services:
       # With lists on, a VC 1.1 ldp_vc request (what the Authority Service and
       # oid4vc-service send) is refused with a 400 unless converted to VC 2.0.
       - STATUS_LIST_CREDENTIAL_VERSION=2.0
+      - CREDENTIAL_SERVICE_PUBLIC_URL=${CREDENTIAL_SERVICE_PUBLIC_URL:-}
     healthcheck:
       test: ['CMD-SHELL', 'curl -f http://localhost:3000/health || exit 1']
       interval: 10s

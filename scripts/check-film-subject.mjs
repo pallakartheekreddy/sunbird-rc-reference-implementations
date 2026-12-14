@@ -22,7 +22,7 @@
 // nowhere else, so there is nothing here to configure and nothing to leak.
 import {
   deployEnv, requireStack, startFarmCreditVerification,
-  readFarmCreditVerification, requestUriFromQr, farmCreditPolicy,
+  readFarmCreditVerification, farmCreditPolicy,
 } from '../tests/e2e/lib/stack.mjs';
 import { signIn } from '../tests/e2e/lib/keycloak.mjs';
 import {
@@ -88,7 +88,7 @@ const policy = await farmCreditPolicy(base);
 /** One full consented presentation, and what the bank answered. */
 async function apply() {
   const session = await startFarmCreditVerification(base);
-  const request = await fetchRequestObject({ requestUri: requestUriFromQr(session.qrData) });
+  const request = await fetchRequestObject({ qrData: session.qrData });
   const presentations = {
     farmer_cred: await presentSdJwt({ credential: farmer.credential, disclose: policy.requestedClaims.farmer, nonce: request.nonce, audience: request.client_id, holder }),
     land_cred: await presentSdJwt({ credential: land.credential, disclose: policy.requestedClaims.land, nonce: request.nonce, audience: request.client_id, holder }),

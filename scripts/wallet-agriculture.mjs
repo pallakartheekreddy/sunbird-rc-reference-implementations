@@ -37,7 +37,6 @@ import {
   requireStack,
   issueAgricultureCredential,
   farmCreditPolicy,
-  requestUriFromQr,
   json,
 } from '../tests/e2e/lib/stack.mjs';
 import {
@@ -180,7 +179,7 @@ const policy = await farmCreditPolicy(base);
 const session = await json(`${base}/api/verifier/agriculture/sessions/${sessionId}`);
 const qrData = session.body?.qrData;
 const request = await fetchRequestObject(
-  qrData ? { requestUri: requestUriFromQr(qrData) } : { base, transactionId: sessionId },
+  qrData ? { qrData } : { base, transactionId: sessionId },
 );
 
 const presentations = {};
