@@ -1,0 +1,196 @@
+/* Copied verbatim from Anand's 'Age Assurance Reference' page (COSS design system), 14 Dec 2026. Do not add colours outside this palette. */
+/* COSS COLOUR PALETTE
+   The COSS brand is represented ONLY by the three palette colours below plus
+   black & white. Do not introduce colours outside this set.
+   Source values (from COSS Brand Guidelines, "Colour Palette"):
+     RED         #CF5947   R207 G89 B71   — primary brand colour
+     SILVER GREY #B5C7D1   R181 G199 B209 — secondary / connective accent
+     SOFT GREEN  #F0FCF0   R240 G252 B240 — light surface tint
+*/
+:root{
+  /* ---- Base palette (exact brand values) ---- */
+  --coss-red: #CF5947;
+  --coss-silver: #B5C7D1;
+  --coss-green: #F0FCF0;
+  --coss-black: #22201F;
+  --coss-white: #FFFFFF;
+
+  /* ---- Red scale (derived; base is the sacrosanct #CF5947) ---- */
+  --red-050: #FBEDEA;
+  --red-100: #F3D2CB;
+  --red-300: #E08C7C;
+  --red-500: #CF5947;   /* = --coss-red */
+  --red-600: #BC4A39;   /* hover */
+  --red-700: #A63F30;   /* pressed / deep */
+
+  /* ---- Silver-grey scale (derived) ---- */
+  --silver-100: #EAF0F3;
+  --silver-200: #D5E0E6;
+  --silver-300: #B5C7D1;   /* = --coss-silver */
+  --silver-500: #8CA3B0;   /* readable muted text on light */
+  --silver-700: #5E7482;   /* logo secondary grey tone */
+
+  /* ---- Green scale (derived) ---- */
+  --green-050: #F7FEF7;
+  --green-100: #F0FCF0;    /* = --coss-green */
+  --green-200: #DCF1DC;
+  --green-300: #C9E4C9;    /* pattern mesh / soft borders */
+
+  /* ---- Neutral / ink ---- */
+  --ink-900: #22201F;      /* body text */
+  --ink-600: #5A5654;
+  --ink-400: #8C8886;
+
+  /* ============ SEMANTIC ALIASES ============ */
+  --color-brand: var(--coss-red);
+  --color-brand-hover: var(--red-600);
+  --color-brand-pressed: var(--red-700);
+  --color-accent: var(--coss-silver);
+
+  /* Surfaces */
+  --surface-page: var(--coss-white);
+  --surface-tint: var(--coss-green);       /* soft-green section backgrounds */
+  --surface-card: var(--coss-green);       /* content cards on tint slides */
+  --surface-brand: var(--coss-red);        /* red panels & call-out slides */
+  --surface-ink: var(--coss-black);
+
+  /* Text */
+  --text-body: var(--ink-900);
+  --text-heading: var(--coss-red);         /* COSS headlines are red */
+  --text-muted: var(--silver-500);
+  --text-on-brand: var(--coss-white);
+  --text-on-brand-muted: var(--silver-300);
+  --text-tagline: var(--silver-300);       /* tagline grey under logo */
+
+  /* Lines & borders */
+  --border-subtle: var(--silver-200);
+  --border-default: var(--silver-300);
+  --border-strong: var(--coss-red);
+
+  /* Pattern system */
+  --pattern-dot: var(--coss-red);          /* grid of dots & squares */
+  --pattern-line: var(--coss-silver);      /* connective "patterns of change" */
+  --pattern-mesh: var(--green-300);
+
+  /* Links */
+  --link: var(--coss-red);
+  --link-hover: var(--red-700);
+}
+
+/* COSS TYPOGRAPHY
+   Typeface: Public Sans only. SemiBold (600) for headings & larger text,
+   Regular (400) for paragraph & body. Headlines are set in brand red. */
+:root{
+  --font-sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: var(--font-sans);
+  --font-heading: var(--font-sans);
+
+  /* Weights */
+  --fw-regular: 400; /* @kind font */
+  --fw-medium: 500; /* @kind font */
+  --fw-semibold: 600; /* @kind font */
+  --fw-bold: 700; /* @kind font */
+
+  /* Type scale (px) */
+  --fs-display: 64px;
+  --fs-h1: 44px;
+  --fs-h2: 32px;
+  --fs-h3: 24px;
+  --fs-h4: 20px;
+  --fs-body-lg: 20px;
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --fs-caption: 12px;
+  --fs-overline: 12px;
+
+  /* Line heights */
+  --lh-tight: 1.08; /* @kind other */
+  --lh-heading: 1.18; /* @kind other */
+  --lh-snug: 1.35; /* @kind other */
+  --lh-body: 1.55; /* @kind other */
+
+  /* Letter spacing */
+  --ls-tight: -0.02em; /* @kind other */
+  --ls-normal: 0; /* @kind other */
+  --ls-overline: 0.14em; /* @kind other */
+}
+
+/* Base element defaults consumers inherit */
+:root{
+  color: var(--text-body);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a{color: var(--link);text-decoration: none}
+a:hover{color: var(--link-hover);text-decoration: underline}
+
+/* COSS SPACING & LAYOUT
+   4px base rhythm. The signature dot grid uses --grid-gap between cells. */
+:root{
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  /* Component padding presets */
+  --pad-tight: 8px 14px;
+  --pad-control: 12px 20px;
+  --pad-card: 24px;
+  --pad-section: 64px;
+
+  /* Dot-grid system (patterns of change) */
+  --grid-gap: 44px;      /* spacing between grid cells */
+  --grid-dot: 6px;       /* diameter of a dot / side of a square */
+
+  /* Content widths */
+  --measure: 62ch;       /* readable line length for body copy */
+  --container: 1120px;
+}
+
+/* COSS EFFECTS — radii, borders, shadows, motion.
+   The COSS system is FLAT and grid-driven: squares and sharp edges dominate,
+   with the pill/capsule reserved for "blocked-out" words. Elevation is used
+   sparingly; prefer flat fills and hairline silver borders over shadows. */
+:root{
+  /* Radii */
+  --radius-none: 0;
+  --radius-xs: 2px;      /* subtle softening on cards/controls */
+  --radius-sm: 4px;
+  --radius-pill: 999px;  /* capsule — "blocked-out" grid words, tags */
+
+  /* Border widths */
+  --border-hair: 1px;
+  --border-thick: 2px;   /* capsule outline */
+
+  /* Shadows — minimal by design */
+  --shadow-none: none;
+  --shadow-sm: 0 1px 2px rgba(34,32,31,0.06);
+  --shadow-md: 0 4px 16px rgba(34,32,31,0.08);
+
+  /* Focus ring */
+  --ring: 0 0 0 3px rgba(207,89,71,0.28);
+
+  /* Motion — restrained, no bounce */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1); /* @kind other */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* @kind other */
+  --dur-fast: 120ms; /* @kind other */
+  --dur-base: 200ms; /* @kind other */
+  --dur-slow: 320ms; /* @kind other */
+}
+
+
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink-900);font-family:'Public Sans',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--coss-red);text-decoration:none}
+a:hover{color:var(--red-700);text-decoration:underline}
+p,li{text-wrap:pretty}

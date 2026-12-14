@@ -1,0 +1,32 @@
+<!-- Reference markup: Anand's page, 'How to use the sandbox' section (verbatim). -->
+<h3 style="margin:56px 0 8px;font-size:22px;font-weight:600">How to use the sandbox</h3>
+  <p style="margin:0 0 20px;color:var(--ink-600);max-width:740px">The sandbox follows the same three parties as the ecosystem above, numbered the same way. Everything is already set up — you don't build or configure anything. You act as the citizen and watch each party respond. Each step uses the result of the one before, so go in order without skipping. Before you start, open the citizen wallet from the sandbox link on your phone.</p>
+  <div style="border-top:1px solid var(--silver-300)">
+    <sc-for list="{{ sandboxStages }}" as="st" hint-placeholder-count="3">
+      <div style="padding:28px 0 8px;border-bottom:1px solid var(--silver-300)">
+        <div style="display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:end">
+          <div style="font-size:30px;font-weight:600;line-height:1;color:var(--coss-red)">{{ st.n }}</div>
+          <div>
+            <div style="font-size:11px;font-weight:600;letter-spacing:0.14em;color:var(--silver-700)">{{ st.party }}</div>
+            <div style="font-weight:600;font-size:20px;line-height:1.25">{{ st.t }}</div>
+          </div>
+        </div>
+        <sc-for list="{{ st.steps }}" as="s" hint-placeholder-count="2">
+          <div style="display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:18px 0">
+            <div style="font-size:18px;font-weight:600;line-height:1.4;color:var(--coss-red)">{{ s.n }}</div>
+            <div>
+              <div style="font-weight:600;font-size:17px;margin-bottom:10px">{{ s.t }}</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;font-size:14px">
+                <div style="background:var(--coss-green);padding:12px 14px"><div style="font-size:11px;font-weight:600;letter-spacing:0.14em;color:var(--silver-700);margin-bottom:4px">READY FOR YOU</div>{{ s.ready }}</div>
+                <div style="padding:12px 14px;border:1px solid var(--silver-300)"><div style="font-size:11px;font-weight:600;letter-spacing:0.14em;color:var(--silver-700);margin-bottom:4px">YOU DO</div>{{ s.act }}</div>
+                <div style="padding:12px 14px;border:1px solid var(--silver-300)"><div style="font-size:11px;font-weight:600;letter-spacing:0.14em;color:var(--silver-700);margin-bottom:4px">LOOK FOR</div>{{ s.look }}</div>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+  <p style="margin:16px 0 0;font-size:15px;max-width:740px">To try another case, return to 1.1 and pick a different citizen — for example, one aged 16 — and see the verifier decline. Try declining consent too: the verifier receives nothing.</p>
+</section>
+

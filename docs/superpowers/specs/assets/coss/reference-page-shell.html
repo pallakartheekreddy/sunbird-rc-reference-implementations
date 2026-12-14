@@ -1,0 +1,124 @@
+<!-- Reference markup (verbatim) from Anand's page: nav + hero, section 04 up to the sandbox steps, and the footer. {{ }} are the page's template bindings. -->
+
+
+<div style="font-family:'Public Sans',sans-serif;font-size:16px;line-height:1.6;color:var(--ink-900)">
+
+<header style="position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--silver-200)">
+  <div style="max-width:1080px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap">
+    <img src="coss-logo.png" alt="COSS" style="height:30px;display:block">
+    <nav style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase">
+      <a href="#s1">Why</a><a href="#s2">Implementation</a><a href="#s3">Use cases</a><a href="#s4">Watch &amp; try</a><a href="#s5">Implement</a><a href="#s6">Brazil PoC</a>
+    </nav>
+  </div>
+</header>
+
+<section style="background:var(--coss-red);color:#fff;position:relative;overflow:hidden">
+  <div style="position:absolute;right:-40px;top:0;bottom:0;width:46%;background-image:url(&quot;coss-pattern.svg&quot;);background-size:220px;opacity:0.22;filter:brightness(0) invert(1)"></div>
+  <div style="position:relative;max-width:1080px;margin:0 auto;padding:88px 32px 80px">
+    <div style="font-size:13px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:var(--red-100)">For governments and implementing agencies</div>
+    <h1 style="margin:20px 0 0;font-size:clamp(40px,6vw,68px);line-height:1.04;font-weight:600;letter-spacing:-0.02em;max-width:780px">Age Assurance Reference Application</h1>
+    <p style="margin:24px 0 0;font-size:clamp(18px,2vw,21px);line-height:1.5;max-width:680px">How your country can establish age verification — from PoC to pilot to national scale — using its existing identity infrastructure with Sunbird RC, a Digital Public Good (DPG), and other open-source components.</p>
+    <div style="margin-top:40px;display:flex;gap:12px;flex-wrap:wrap">
+      <a href="#s2" style="background:#fff;color:var(--coss-red);padding:12px 22px;font-weight:600;font-size:15px;text-decoration:none">See how the ecosystem works</a>
+      <a href="#s5" style="border:1.5px solid #fff;color:#fff;padding:11px 22px;font-weight:600;font-size:15px;text-decoration:none">Watch &amp; try the sandbox</a>
+    </div>
+  </div>
+</section>
+
+<!-- 1 WHY -->
+<section id="s1" style="max-width:1080px;margin:0 auto;padding:88px 32px 40px">
+  <div style="font-size:13px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:var(--silver-700)">01 · Why</div>
+  <h2 style="margin:8px 0 16px;font-size:clamp(30px,4vw,40px);line-height:1.1;font-weight:600;color:var(--coss-red)">Challenge &amp; vision</h2>
+  <p style="margin:0 0 40px;max-width:720px;font-size:18px">Most age checks today are either unverified or collect far more personal data than they need. Verifiable Credentials let your citizens prove their age, with their consent, using identity data your government already holds — without revealing anything else.</p>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:40px">
+    <div>
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.14em;color:var(--silver-700);margin-bottom:16px">HOW IT WORKS TODAY</div>
+      <div style="border-top:1px solid var(--silver-200)">
+        <sc-for list="{{ today }}" as="t" hint-placeholder-count="4">
+          <div style="padding:14px 0;border-bottom:1px solid var(--silver-200)"><div style="font-weight:600">{{ t.t }}</div><div style="font-size:15px;color:var(--ink-600)">{{ t.d }}</div></div>
+        </sc-for>
+      </div>
+      <div style="margin-top:16px;font-size:15px;color:var(--red-700)">No verification means fraud. Full ID means privacy loss. Video calls don't scale.</div>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.14em;color:var(--coss-red);margin-bottom:16px">WITH VERIFIABLE CREDENTIALS</div>
+      <p style="margin:0 0 20px;font-size:15px">Citizens store a credential signed by an authoritative government issuer in a digital wallet. When a service requests proof of age, the citizen reviews the request and consents to share — or declines. The verifier — the service provider — validates the credential, grants access to its service, and learns nothing else.</p>
+      <div style="background:var(--coss-green);padding:20px;display:grid;gap:8px">
+        <div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center"><span style="font-size:12px;font-weight:600;letter-spacing:0.12em;color:var(--silver-700)">ISSUER</span><span style="background:#fff;border:1px solid var(--silver-300);padding:10px 14px;font-weight:600">Government signs the credential</span></div>
+        <div style="padding-left:102px;color:var(--coss-red);font-weight:600;line-height:1">↓</div>
+        <div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center"><span style="font-size:12px;font-weight:600;letter-spacing:0.12em;color:var(--silver-700)">HOLDER</span><span style="background:var(--coss-red);color:#fff;padding:10px 14px;font-weight:600">Citizen consents to share</span></div>
+        <div style="padding-left:102px;color:var(--coss-red);font-weight:600;line-height:1">↓</div>
+        <div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center"><span style="font-size:12px;font-weight:600;letter-spacing:0.12em;color:var(--silver-700)">VERIFIER</span><span style="background:#fff;border:1px solid var(--silver-300);padding:10px 14px;font-weight:600">Service validates "over 18" and grants access</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:40px">
+    <div>
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.14em;color:var(--silver-700);margin-bottom:16px">WHY NOW</div>
+      <div style="display:grid;gap:12px">
+        <sc-for list="{{ drivers }}" as="d" hint-placeholder-count="4
+
+<!-- ===== section 04 ===== -->
+<section id="s4" style="max-width:1080px;margin:0 auto;padding:88px 32px 40px">
+  <div style="font-size:13px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:var(--silver-700)">04 · Watch &amp; try</div>
+  <h2 style="margin:8px 0 16px;font-size:clamp(30px,4vw,40px);line-height:1.1;font-weight:600;color:var(--coss-red)">See it first, then experience it yourself</h2>
+  <p style="margin:0 0 32px;max-width:740px">Before building anything, your team can see the complete flow and run it end to end. Everything is already set up — a registry with citizens, a government issuer, a wallet and verifiers — so nothing needs to be created. Start with the video, then experience each step in the sandbox.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
+    <div style="border:1px solid var(--silver-300);display:flex;flex-direction:column">
+      <div style="aspect-ratio:16/9;background:var(--coss-green);background-image:url(&quot;coss-pattern.svg&quot;);background-size:160px;display:flex;align-items:center;justify-content:center"><div style="background:#fff;border:1px solid var(--silver-300);padding:12px 20px;font-weight:600">Video embed</div></div>
+      <div style="padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:12px;font-weight:600;letter-spacing:0.14em;color:var(--coss-red)">FIRST · WATCH</div>
+        <div style="font-size:20px;font-weight:600;line-height:1.25">How age assurance works: one citizen, three parties</div>
+        <div style="font-size:15px">An animated story that follows one citizen from her record at the issuer, through the wallet she chooses, to verifiers granting access — online, in an app and at a corner shop.</div>
+        <div style="font-size:14px;color:var(--ink-600)">About 8 minutes · chaptered by step · subtitled</div>
+        <div style="margin-top:8px;border-top:1px solid var(--silver-200)">
+          <sc-for list="{{ chapters }}" as="c" hint-placeholder-count="7">
+            <div style="display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--silver-200);font-size:14px"><span style="font-weight:600;color:var(--coss-red)">{{ c.n }}</span><span><strong style="font-weight:600">{{ c.t }}</strong> — {{ c.d }}</span></div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    <div style="border:1px solid var(--silver-300);display:flex;flex-direction:column">
+      <div style="aspect-ratio:16/9;background:var(--coss-green);background-image:url(&quot;coss-pattern.svg&quot;);background-size:160px;display:flex;align-items:center;justify-content:center"><div style="background:#fff;border:1px solid var(--silver-300);padding:12px 20px;font-weight:600">Sandbox embed</div></div>
+      <div style="padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:12px;font-weight:600;letter-spacing:0.14em;color:var(--coss-red)">THEN · EXPERIENCE</div>
+        <div style="font-size:20px;font-weight:600;line-height:1.25">Live sandbox</div>
+        <div style="font-size:15px">The same journey, hands-on, on the Sunbird RC age verification reference implementation. It follows the same three parties — issuer, citizen and wallet, verifier — and every step is pre-configured and hands over to the next, so you move through them in order without setting anything up.</div>
+        <div style="font-size:14px;color:var(--ink-600)">30–45 minutes · laptop browser and a smartphone</div>
+        <div style="margin-top:8px;border-top:1px solid var(--silver-200);font-size:14px">
+          <div style="padding:10px 0;border-bottom:1px solid var(--silver-200)"><strong style="font-weight:600">Who should join</strong> — policy lead, registry owner, IT or architecture lead, and one verifier representative.</div>
+          <div style="padding:10px 0;border-bottom:1px solid var(--silver-200)"><strong style="font-weight:600">What you need</strong> — a laptop and an Android or iOS phone. No accounts to create; the demo wallet opens in the browser or installs from a link.</div>
+          <div style="padding:10px 0;border-bottom:1px solid var(--silver-200)"><strong style="font-weight:600">Data</strong> — synthetic only, kept for 30 days. Usage is counted by country and flow; no personal data is logged.</div>
+        </div>
+        <div style="margin-top:8px;font-size:12px;font-weight:600;letter-spacing:0.14em;color:var(--silver-700)">SANDBOX URLS</div>
+        <div style="display:grid;gap:8px;font-size:14px">
+          <div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px"><strong style="font-weight:600">Web verifier</strong><a href="{{ verifierUrl }}" target="_blank" style="word-break:break-all">{{ verifierUrl }}</a></div>
+          <div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px"><strong style="font-weight:600">Citizen wallet</strong><a href="{{ walletUrl }}" target="_blank" style="word-break:break-all">{{ walletUrl }}</a></div>
+          <div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px"><strong style="font-weight:600">Mobile verifier</strong><a href="{{ mobileVerifierUrl }}" target="_blank" style="word-break:break-all">{{ mobileVerifierUrl }}</a></div>
+          <div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px"><strong style="font-weight:600">Source</strong><a href="https://github.com/Sunbird-RC/sunbird-rc-reference-implementations" target="_blank" style="word-break:break-all">github.com/Sunbird-RC/sunbird-rc-reference-implementations</a></div>
+        </div>
+        <a href="{{ verifierUrl }}" target="_blank" style="margin-top:8px;align-self:flex-start;background:var(--coss-red);color:#fff;padding:10px 18px;font-weight:600;font-size:14px;text-decoration:none">Open the sandbox</a>
+      </div>
+    </div>
+  </div>
+
+  <div style="font-size:12px;font-weight:600;letter-spacing:0.14em;color:var(--silver-700);margin:48px 0 12px">CHOOSE BY THE TIME YOU HAVE</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--silver-300);border:1px solid var(--silver-300)">
+    <sc-for list="{{ timePaths }}" as="t" hint-placeholder-count="2">
+      <div style="background:#fff;padding:20px;display:flex;flex-direction:column;gap:6px"><div style="font-size:24px;font-weight:600;color:var(--coss-red);line-height:1.1">{{ t.time }}</div><div style="font-weight:600">{{ t.t }}</div><div style="font-size:14px;color:var(--ink-600)">{{ t.d }}</div></div>
+    </sc-for>
+  </div>
+
+  <p style="margin:12px 0 0;font-size:15px">For a guided half-day walkthrough with your team, contact COSS at <a href="mailto:info@coss.org.in" style="font-weight:600">info@coss.org.in</a>.</p>
+
+  
+
+<!-- ===== footer ===== -->
+<footer style="border-top:1px solid var(--silver-200)">
+  <div style="max-width:1080px;margin:0 auto;padding:40px 32px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-600)">
+    <span>Built with Sunbird RC · Open source · Proof of concept in Brazil · Ready for global adoption</span>
+    <span>© 2026 Sunbird RC · Community-driven digital public infrastructure</span>
+  </div>
+</footer>
