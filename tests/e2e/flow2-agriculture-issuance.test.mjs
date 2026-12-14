@@ -43,7 +43,7 @@ import {
   submitMultiPresentation,
 } from './lib/wallet.mjs';
 
-const { base, opsBase, demoPassword } = deployEnv();
+const { base, opsBase, demoPassword, sandboxPassword } = deployEnv();
 
 /** Accounts and the registry records they map to — deploy/keycloak/realm-agriculture.json. */
 const REALM = `${base}/auth/realms/agriculture`;
@@ -303,7 +303,7 @@ describe('Flow 2 — what the registries refuse', () => {
       authorizationServer: AGE_REALM,
       redirectUri: REDIRECT_URI,
       username: 'citizen.meera',
-      password: demoPassword,
+      password: sandboxPassword,
       scope: 'openid',
     });
     assert.ok(session.accessToken, `age-realm sign-in failed: ${session.error}`);

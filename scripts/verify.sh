@@ -341,6 +341,7 @@ head_ '10. Committed secrets'
 # first version grepped for a pattern and matched its own pattern string in this
 # file - a check that fails for the wrong reason is barely better than no check.
 check "the generated demo password is absent from every tracked file" 'PW=$(grep "^DEMO_CITIZEN_PASSWORD=" deploy/.env 2>/dev/null | cut -d= -f2); test -z "$PW" || ! git ls-files -z | xargs -0 grep -l -- "$PW" 2>/dev/null | grep -q .'
+check "the sandbox citizen password is absent from every tracked file" 'PW=$(grep "^SANDBOX_CITIZEN_PASSWORD=" deploy/.env 2>/dev/null | cut -d= -f2); test -z "$PW" || ! git ls-files -z | xargs -0 grep -l -- "$PW" 2>/dev/null | grep -q .'
 gone "the realm import carries no credentials" 'grep -q "\"credentials\"" deploy/keycloak/realm-age.json'
 # The check above tests the LOCAL .env value, so a password set on a different
 # host slips through - and one did: `abcd@123` reached a tracked document because

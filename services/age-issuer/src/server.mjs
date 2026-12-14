@@ -24,7 +24,7 @@ import { registryClient } from './registry.mjs';
 import { oid4vcClient } from './oid4vc.mjs';
 import { offerFormat, claimsForSchema } from './formats.mjs';
 import { readFileSync } from 'node:fs';
-import { createSandboxHandler } from './sandbox-citizens.mjs';
+import { createSandboxHandler, sandboxPassword } from './sandbox-citizens.mjs';
 import { createTryHandler, cleanupTryCitizens } from './try-citizens.mjs';
 
 const PORT = Number(process.env.PORT || 4200);
@@ -108,7 +108,7 @@ const sandboxEnabled = process.env.SANDBOX_PUBLIC_CITIZENS === 'true';
 const handleSandbox = createSandboxHandler({
   registry,
   enabled: sandboxEnabled,
-  password: process.env.DEMO_CITIZEN_PASSWORD || '',
+  password: sandboxPassword(process.env),
   mappings: sandboxEnabled
     ? JSON.parse(readFileSync(process.env.SANDBOX_CITIZENS_FILE || '/app/config/sandbox-citizens.json', 'utf8'))
     : [],

@@ -473,6 +473,13 @@ if [ -z "$CITIZEN_PASSWORD" ]; then
 else
   info "reusing the demo password already in deploy/.env"
 fi
+# The sandbox citizens (deploy/sandbox-citizens.json) get their own password,
+# because SANDBOX_PUBLIC_CITIZENS=true publishes it at /api/sandbox/citizens and
+# the farmer.* and learner.* accounts must not share a published password.
+# Not generated: unset falls back to the demo password so a local stack keeps
+# working. A public sandbox MUST set SANDBOX_CITIZEN_PASSWORD in deploy/.env.
+SANDBOX_PASSWORD="$(envval SANDBOX_CITIZEN_PASSWORD)"
+: "${SANDBOX_PASSWORD:=$CITIZEN_PASSWORD}"
 
 KC_ADMIN_USER="$(envval KEYCLOAK_ADMIN_USER)"; : "${KC_ADMIN_USER:=admin}"
 KC_ADMIN_PASS="$(envval KEYCLOAK_ADMIN_PASSWORD)"; : "${KC_ADMIN_PASS:=admin}"
@@ -599,7 +606,7 @@ while IFS=$'\t' read -u 3 -r u cid fn ln; do
   else
     info "$u already present"
   fi
-  if kcadm set-password -r age --username "$u" --new-password "$CITIZEN_PASSWORD" >/dev/null 2>&1; then
+  if kcadm set-password -r age --username "$u" --new-password "$SANDBOX_PASSWORD" >/dev/null 2>&1; then
     green "$u ready"
   else
     warn "could not set the password for $u"
@@ -718,8 +725,9 @@ cat <<SUMMARY
     citizen.arjun     -> AGE-000002  minor,  expects DENIED
     citizen.nikhil    -> AGE-000003  turns 18 today
     citizen.sana      -> AGE-000004  turns 18 tomorrow
+    password          -> $SANDBOX_PASSWORD   (SANDBOX_CITIZEN_PASSWORD, or the demo password if unset)
     citizen.unmapped  -> no citizen record: must receive NO credential
-    password          -> $CITIZEN_PASSWORD
+    farmer.*, learner.*, citizen.unmapped password -> $CITIZEN_PASSWORD
 
   Next:
     ./scripts/seed-age-citizens.sh     synthetic citizens

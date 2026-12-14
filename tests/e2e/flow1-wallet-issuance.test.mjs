@@ -36,7 +36,7 @@ import {
   submitPresentation,
 } from './lib/wallet.mjs';
 
-const { base, opsBase, ageIssuerDid, demoPassword } = deployEnv();
+const { base, opsBase, ageIssuerDid, demoPassword, sandboxPassword } = deployEnv();
 
 /** Realm, accounts and the citizens they map to — deploy/keycloak/realm-age.json. */
 const REALM = `${base}/auth/realms/age`;
@@ -107,7 +107,7 @@ async function registryRecord(citizenId) {
 
 /** Signs a citizen in and lets their wallet fetch its credential. */
 async function walletFetchesOwnCredential(account, extra) {
-  const session = await signIn({ authorizationServer: REALM, redirectUri: REDIRECT_URI, username: account.username, password: demoPassword, scope: walletScope() });
+  const session = await signIn({ authorizationServer: REALM, redirectUri: REDIRECT_URI, username: account.username, password: sandboxPassword, scope: walletScope() });
   assert.ok(session.accessToken, `sign-in failed for ${account.username}: ${session.error}`);
   const holder = await createHolder();
   const { credential } = await requestCredential({
@@ -122,7 +122,7 @@ async function walletFetchesOwnCredential(account, extra) {
 describe('Flow 1 — the citizen signs in and the wallet fetches the credential', () => {
   test('the account is linked to exactly one citizen, and Keycloak says which', async () => {
     guard();
-    const session = await signIn({ authorizationServer: REALM, redirectUri: REDIRECT_URI, username: ADULT.username, password: demoPassword, scope: walletScope() });
+    const session = await signIn({ authorizationServer: REALM, redirectUri: REDIRECT_URI, username: ADULT.username, password: sandboxPassword, scope: walletScope() });
     assert.ok(session.accessToken, `sign-in failed: ${session.error}`);
     // The link the issuer trusts. It lives in Keycloak, not in the request.
     assert.equal(session.claims.citizenId, ADULT.citizenId);
@@ -160,7 +160,7 @@ describe('Flow 1 — the citizen signs in and the wallet fetches the credential'
     // The two sign-ins are sequential on purpose: Keycloak itself rejects one of two
     // simultaneous logins of the same user (observed), which is not what this tests.
     // The issuances, which are what the issuer serves, run concurrently.
-    const signInAs = () => signIn({ authorizationServer: REALM, redirectUri: REDIRECT_URI, username: ADULT.username, password: demoPassword, scope: walletScope() });
+    const signInAs = () => signIn({ authorizationServer: REALM, redirectUri: REDIRECT_URI, username: ADULT.username, password: sandboxPassword, scope: walletScope() });
     const sessionA = await signInAs();
     const sessionB = await signInAs();
     assert.ok(sessionA.accessToken && sessionB.accessToken, 'both sign-ins must succeed');
@@ -248,7 +248,7 @@ describe('Flow 1 — refusals', () => {
       authorizationServer: REALM,
       redirectUri: REDIRECT_URI,
       username: ADULT.username,
-      password: `${demoPassword}-wrong`,
+      password: `${sandboxPassword}-wrong`,
       scope: walletScope(),
     });
     assert.equal(attempt.accessToken, undefined, 'Keycloak must not issue a token for a wrong password');
@@ -273,7 +273,7 @@ describe('Flow 1 — refusals', () => {
 
   test('a credential type the issuer does not publish is refused', async () => {
     guard();
-    const session = await signIn({ authorizationServer: REALM, redirectUri: REDIRECT_URI, username: ADULT.username, password: demoPassword, scope: walletScope() });
+    const session = await signIn({ authorizationServer: REALM, redirectUri: REDIRECT_URI, username: ADULT.username, password: sandboxPassword, scope: walletScope() });
     const res = await tryRequestCredential({
       base,
       token: { access_token: session.accessToken },
@@ -314,7 +314,7 @@ describe('Flow 1 — the authorization server accepts what the issuer advertises
         authorizationServer: REALM,
         redirectUri: REDIRECT_URI,
         username: ADULT.username,
-        password: demoPassword,
+        password: sandboxPassword,
         scope: `openid ${scope}`,
       });
       assert.ok(

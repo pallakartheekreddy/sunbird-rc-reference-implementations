@@ -928,8 +928,10 @@ services:
       # fixtures create a SECOND schema with the same name and vct under an
       # untrusted issuer, so resolving by name alone would be ambiguous.
       AGE_ISSUER_DID: ${AGE_ISSUER_DID:-}
-      # Sandbox only: publishes the shared demo password. See env.example.
+      # Sandbox only: publishes SANDBOX_CITIZEN_PASSWORD (falls back to
+      # DEMO_CITIZEN_PASSWORD when unset, for local dev). See env.example.
       SANDBOX_PUBLIC_CITIZENS: ${SANDBOX_PUBLIC_CITIZENS:-false}
+      SANDBOX_CITIZEN_PASSWORD: ${SANDBOX_CITIZEN_PASSWORD:-}
       DEMO_CITIZEN_PASSWORD: ${DEMO_CITIZEN_PASSWORD:-}
     volumes:
       - ./sandbox-citizens.json:/app/config/sandbox-citizens.json:ro

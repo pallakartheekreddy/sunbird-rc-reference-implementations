@@ -4,7 +4,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sandboxEntry, createSandboxHandler } from '../../services/age-issuer/src/sandbox-citizens.mjs';
+import { sandboxEntry, createSandboxHandler, sandboxPassword } from '../../services/age-issuer/src/sandbox-citizens.mjs';
 
 const NOW = new Date('2026-12-14T00:00:00Z');
 const mappings = [
@@ -83,4 +83,18 @@ test('second call within 60 s does not hit the registry', async () => {
   t = new Date(NOW.getTime() + 61_000);
   await handler();
   assert.ok(registry.calls.length > n);
+});
+
+test('concurrent cache misses share one registry load', async () => {
+  const registry = okRegistry();
+  const handler = make({ registry });
+  const results = await Promise.all([handler(), handler(), handler()]);
+  assert.equal(registry.calls.length, mappings.length);
+  assert.ok(results.every((r) => r.status === 200 && r.body === results[0].body));
+});
+
+test('publishes SANDBOX_CITIZEN_PASSWORD, never the farmer/learner DEMO_CITIZEN_PASSWORD when it is set', () => {
+  assert.equal(sandboxPassword({ SANDBOX_CITIZEN_PASSWORD: 'sb', DEMO_CITIZEN_PASSWORD: 'demo' }), 'sb');
+  assert.equal(sandboxPassword({ DEMO_CITIZEN_PASSWORD: 'demo' }), 'demo'); // local-dev fallback
+  assert.equal(sandboxPassword({}), '');
 });

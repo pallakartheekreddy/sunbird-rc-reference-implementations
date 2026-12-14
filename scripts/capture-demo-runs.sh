@@ -91,6 +91,7 @@ export AGE_ISSUER_DID="$(val AGE_ISSUER_DID)"
 export VERIFIER_DID="$(val VERIFIER_DID)"
 export UNTRUSTED_ISSUER_DID="$(val UNTRUSTED_ISSUER_DID)"
 export DEMO_CITIZEN_PASSWORD="$(val DEMO_CITIZEN_PASSWORD)"
+export SANDBOX_CITIZEN_PASSWORD="$(val SANDBOX_CITIZEN_PASSWORD)"  # may be empty: falls back to the demo one
 [ -n "$AGE_ISSUER_DID" ] && [ -n "$DEMO_CITIZEN_PASSWORD" ] \
   || die "could not read AGE_ISSUER_DID / DEMO_CITIZEN_PASSWORD from $ENV_FILE"
 

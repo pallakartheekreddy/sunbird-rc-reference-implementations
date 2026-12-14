@@ -28,6 +28,7 @@ export function deployEnv() {
     // Generated at bootstrap, never committed. Absent means the Keycloak-backed
     // tests skip rather than guess.
     demoPassword: process.env.DEMO_CITIZEN_PASSWORD,
+    sandboxPassword: process.env.SANDBOX_CITIZEN_PASSWORD,
   };
   // A HALF-SET environment is the trap here, and it cost two debugging rounds:
   // exporting PUBLIC_URL (and OPS_URL) but not AGE_ISSUER_DID silently falls
@@ -50,6 +51,8 @@ export function deployEnv() {
       verifierDid: fromEnvironment.verifierDid || '',
       untrustedIssuerDid: fromEnvironment.untrustedIssuerDid || '',
       demoPassword: fromEnvironment.demoPassword || '',
+      // The listed age citizens (citizen.meera ...) have their own password.
+      sandboxPassword: fromEnvironment.sandboxPassword || fromEnvironment.demoPassword || '',
       opsBase: opsBase(),
     };
   }
@@ -74,6 +77,8 @@ export function deployEnv() {
     verifierDid: env.VERIFIER_DID || '',
     untrustedIssuerDid: env.UNTRUSTED_ISSUER_DID || '',
     demoPassword: process.env.DEMO_CITIZEN_PASSWORD || env.DEMO_CITIZEN_PASSWORD || '',
+    sandboxPassword: process.env.SANDBOX_CITIZEN_PASSWORD || env.SANDBOX_CITIZEN_PASSWORD
+      || process.env.DEMO_CITIZEN_PASSWORD || env.DEMO_CITIZEN_PASSWORD || '',
     opsBase: opsBase(),
   };
 }
