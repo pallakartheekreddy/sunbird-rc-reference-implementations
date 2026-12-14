@@ -126,3 +126,46 @@ POST /api/verifier/sessions?threshold=18 -> 201;
 APK sha256 on host: wallet 0dd70818..., verifier-mobile 3c301747... (match).
 Full age issue+verify (adult APPROVED, Priya DENIED): NOT possible, blocked on seeding.
 Brazil/Authority issuer key recovery (ruling 5): NOT run, see report.
+
+== Follow-up (approved option b): authenticated seeding ==
+scripts/lib/registry-auth.sh (commit 6e445c1): with REGISTRY_AUTH_ENABLED=true the
+seeds get a client_credentials token for the registry admin client in
+deploy/registry.env, requested inside the registry container; the secret is piped,
+never stored in a variable or printed. Auth off: unchanged (local seed re-run OK).
+No schema made anonymous; registry auth stays on.
+Host seeds: age 8 AgeCitizen; agriculture 6 FarmerRecord + 5 LandRecord;
+education 10 learners, 10 school, 9 college, 9 university records.
+Cron command run once by hand: exit 0, "8 AgeCitizen record(s)".
+/api/sandbox/citizens: 8 (Meera 28, Arjun 14, Nikhil 18, Sana 17, Leela 30,
+Alex 15, Dana 17, Priya 16).
+
+Host trust policy: config/trust/issuers.authority.json (the file fixed this morning)
+had no entry for the age issuer, so every age presentation was rejected with
+"issuer is not in the demo trust allowlist". Added one entry
+{"name":"National Identity Authority","did":"${AGE_ISSUER_DID}"} (same as the repo
+file), all Brazil/education entries kept. Backup:
+~/backups/pre-v2.1.1-20261214T110803Z/issuers.authority.json.before-age-entry
+Age check at 18+: adult AGE-000001 APPROVED (all 9 checks OK);
+Priya AGE-000008 (16) DENIED, ageOver18=false, all checks OK.
+
+Authority recovery: bootstrap-agriculture-authority.sh and seed-agriculture-authority.sh
+stop with 403 "Authority is not accessible to this caller". Authority DB (read-only
+query): tenants T-AGRI-FARMER / T-AGRI-LAND have 0 memberships (last membership
+written 12 Nov); no T-EDU tenants; Brazil tenants are T-BR-PEDROII / FMU / USP, DPS,
+St. Stephen's, Princeton, while bootstrap-brazil-*.sh target Horizonte / Atlantico /
+Aurora. Running them would create the wrong tenants and rewrite the trust policy, so
+they were NOT run (ruling 5). The trust policy is unchanged by the agriculture runs.
+
+== Regressions, run 3 (after seeds + trust entry) ==
+tests 165, pass 86, fail 67, skipped 12. Log: ~/e2e-run3-20261214.log
+  age-verification: all pass
+  education portals (what each portal asks for .. tampering): pass
+  29 x "issuer advertises 9 credentials; expected exactly its own": host
+    ADVERTISE_OWN_CREDENTIALS_ONLY=false (host setting since Oct, kept)
+  23 x "Keycloak did not render a login form" (Flow 1 scope check, Flow 2/3 and
+    the bank journeys): wallet logins that take scopes from issuer metadata, which
+    lists other issuers' scopes while advertising is off (same host setting; not proven)
+  8 x data-isolation: harness limitation (the test container has no docker CLI)
+  "exactly one trusted issuer per role", bank/education algorithm-policy: host trust
+    policy has no Farmer/Land entries; EdDSA assertion is the known pre-existing one
+  student-isolation / student-presentation: Brazil, depend on the Authority recovery above
