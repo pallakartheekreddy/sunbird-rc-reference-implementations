@@ -9,6 +9,10 @@
 #
 #   ./scripts/build-wallet.sh                 # issuer URL from deploy/.env
 #   ./scripts/build-wallet.sh --issuer https://host
+#
+# Signing: with SANDBOX_KEYSTORE, SANDBOX_KEYSTORE_PASSWORD and SANDBOX_KEY_ALIAS all set
+# the release APK is re-signed with that key (scripts/sign-apk.sh); none set leaves it as
+# gradle produced it; a partial set is refused before the long build starts.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -25,6 +29,10 @@ while [ $# -gt 0 ]; do
 done
 
 die() { printf '\n  %s\n\n' "$1" >&2; exit 1; }
+
+# Fail in seconds, not after an hour of gradle, when the signing variables are half set.
+n=0; for v in SANDBOX_KEYSTORE SANDBOX_KEYSTORE_PASSWORD SANDBOX_KEY_ALIAS; do [ -n "${!v:-}" ] && n=$((n+1)); done
+[ "$n" = 0 ] || [ "$n" = 3 ] || die "set all of SANDBOX_KEYSTORE, SANDBOX_KEYSTORE_PASSWORD and SANDBOX_KEY_ALIAS, or none"
 
 [ -d "$APP" ] || die "no vendored wallet at $APP — run ./scripts/vendor-wallet.sh"
 
@@ -208,6 +216,7 @@ rm -rf "$APP/android/app/build/generated/assets/react" \
 
 APK="$APP/android/app/build/outputs/apk/release/app-release.apk"
 [ -f "$APK" ] || die "gradle reported success but produced no APK at $APK"
+ANDROID_HOME="$ANDROID_HOME" "$ROOT/scripts/sign-apk.sh" "$APK"
 
 # Prove the APK carries the issuer list it was asked for, rather than trusting that it does.
 # The values live in the EXPO MANIFEST embedded at assets/app.config -- `extra` read through
