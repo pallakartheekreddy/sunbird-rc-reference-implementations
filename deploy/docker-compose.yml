@@ -26,8 +26,18 @@
 
 name: sunbird-rc-age
 
+# Log retention for every service (spec E, "kept 30 days"): Docker's json-file
+# driver, rotated at 10 MB, three files kept, so a container's logs stay bounded
+# and old lines age out instead of accumulating.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   db:
+    logging: *logging
     image: postgres:14
     restart: unless-stopped
     environment:
@@ -47,6 +57,7 @@ services:
       retries: 20
 
   vault:
+    logging: *logging
     image: hashicorp/vault:1.13.3
     restart: unless-stopped
     cap_add:
@@ -66,6 +77,7 @@ services:
   # pre-authorised codes, c_nonces and VP transactions must behave the same way
   # across a service restart — the replay tests depend on it.
   redis:
+    logging: *logging
     image: redis:7-alpine
     restart: unless-stopped
     healthcheck:
@@ -78,6 +90,7 @@ services:
   # No Keycloak in this stack, so registry auth is off and age-issuer is the
   # only writer.
   registry:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-core:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     platform: linux/amd64
     restart: unless-stopped
@@ -111,6 +124,7 @@ services:
       start_period: 240s
 
   identity:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-identity-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     platform: linux/amd64
     restart: unless-stopped
@@ -140,6 +154,7 @@ services:
       retries: 30
 
   credential-schema:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-credential-schema:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     platform: linux/amd64
     restart: unless-stopped
@@ -159,6 +174,7 @@ services:
       retries: 30
 
   credential:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-credentials-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     platform: linux/amd64
     restart: unless-stopped
@@ -203,6 +219,7 @@ services:
   # sets them through the admin API and prints them once, because Anand's
   # answer 3 forbids committing them.
   keycloak:
+    logging: *logging
     image: quay.io/keycloak/keycloak:26.0
     # Its realms now live in Postgres rather than an embedded H2 in the container's
     # writable layer, so it cannot start before the database is accepting connections.
@@ -279,6 +296,7 @@ services:
   # Reach it from another machine the same way as the rest of the operator surface:
   #   ssh -L 8090:127.0.0.1:8090 user@host
   authority-admin-ui:
+    logging: *logging
     image: ${AUTHORITY_ADMIN_UI_IMAGE:-sunbird-rc-authority-admin-ui:local}
     restart: unless-stopped
     depends_on:
@@ -305,6 +323,7 @@ services:
   # The OpenID4VCI / OpenID4VP protocol façade. Native to v2.1.1 — this is why
   # the architecture needs no standards adapter.
   oid4vc-service:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     # NO platform pin, unlike registry/identity/credential: those are upstream
     # images published for amd64 only. This one is BUILT FROM SOURCE, so it is
@@ -403,6 +422,7 @@ services:
   # could also issue would be a fifth issuer nobody asked for, and it would appear
   # in wallet issuer directories.
   oid4vc-bank:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
@@ -461,6 +481,7 @@ services:
   # read a land record (DESIGN §4).
 
   oid4vc-farmer:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
@@ -528,6 +549,7 @@ services:
       retries: 30
 
   oid4vc-land:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
@@ -606,6 +628,7 @@ services:
   # the request_uri inside a QR resolves back to the instance that signed it.
 
   oid4vc-university-vp:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
@@ -646,6 +669,7 @@ services:
       retries: 30
 
   oid4vc-employer-vp:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
@@ -700,6 +724,7 @@ services:
   # the learner's own access token. None of them is handed a learnerId by anyone.
 
   oid4vc-school:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
@@ -763,6 +788,7 @@ services:
       retries: 30
 
   oid4vc-college:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
@@ -826,6 +852,7 @@ services:
       retries: 30
 
   oid4vc-university:
+    logging: *logging
     image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
     restart: unless-stopped
     depends_on:
@@ -874,6 +901,7 @@ services:
   # records through the registry API (never the tables), derives the age
   # assertions, and asks oid4vc-service for a credential offer.
   age-issuer:
+    logging: *logging
     build:
       context: ../services/age-issuer
     restart: unless-stopped
@@ -908,6 +936,7 @@ services:
   # the Age decision isolated in one module — iterations 2 and 3 extend this
   # rather than reimplementing verification.
   verifier:
+    logging: *logging
     build:
       context: ../services/verifier
     restart: unless-stopped
@@ -986,6 +1015,7 @@ services:
   # Multi-architecture (linux/amd64 and linux/arm64), so it needs no platform pin
   # and runs natively on the demo host and on a development machine alike.
   authority-service:
+    logging: *logging
     # Overridable so a locally built authority-service can be run against this stack
     # without editing a tracked digest. The published digest stays the default, so an
     # unset variable reproduces the deployment exactly.
@@ -1036,6 +1066,7 @@ services:
       start_period: 40s
 
   nginx:
+    logging: *logging
     image: nginx:alpine
     restart: unless-stopped
     depends_on:
@@ -1072,6 +1103,10 @@ services:
       # /admissions/ and /employer/ locations in routes-citizen.conf.
       - ../services/education-web:/usr/share/nginx/html/education:ro
       - ../services/web-assets:/usr/share/nginx/html/assets:ro
+      # The sandbox APKs served at /downloads/ (wallet.apk, verifier-mobile.apk).
+      # A host directory, not the repo: the APKs are build outputs, signed with a
+      # keystore that never enters git.
+      - ${DOWNLOADS_DIR:-./downloads}:/usr/share/nginx/html/downloads:ro
     ports:
       # Port 80 on purpose — see the header note about did:web and ports.
       - '80:80'

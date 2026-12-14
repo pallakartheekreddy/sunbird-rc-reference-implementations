@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Age assurance sandbox</title>
+    <link rel="preload" href="/sandbox/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/sandbox/coss-tokens.css" />
+    <link rel="stylesheet" href="/sandbox/sandbox.css" />
+    <script type="module" src="/sandbox/sandbox.js"></script>
+  </head>
+  <body>
+    <!-- Layout and step copy follow Anand's "Age Assurance Reference" page
+         (docs/superpowers/specs/assets/coss/). Every visible string is in
+         ../i18n.js under sandbox.*; the English here is only the no-JS fallback. -->
+    <header class="topbar">
+      <div class="wrap topbar-in">
+        <img src="/sandbox/coss-logo.png" alt="COSS" class="logo" />
+        <div class="topbar-right">
+          <nav class="nav" aria-label="Sandbox">
+            <a href="#before" data-i18n="sandbox.nav.before">Before you start</a>
+            <a href="#stage-1" data-i18n="sandbox.party.issuer">Issuer</a>
+            <a href="#stage-2" data-i18n="sandbox.party.wallet">Citizen &amp; wallet</a>
+            <a href="#stage-3" data-i18n="sandbox.party.verifier">Verifier</a>
+          </nav>
+          <div class="lang" id="lang" role="group" aria-label="Language"></div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-pattern" aria-hidden="true"></div>
+        <div class="wrap hero-in">
+          <div class="hero-overline" data-i18n="sandbox.overline">Age Assurance Reference · Live sandbox</div>
+          <h1 data-i18n="sandbox.title">Age assurance sandbox</h1>
+          <p data-i18n="sandbox.lede"></p>
+          <div class="hero-actions">
+            <a class="hero-primary" href="#before" data-i18n="sandbox.hero.start">Start with the wallet</a>
+            <a class="hero-secondary" href="#steps" data-i18n="sandbox.hero.steps">See the steps</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap section" id="before">
+        <div class="overline" data-i18n="sandbox.nav.before">Before you start</div>
+        <h2 data-i18n="sandbox.before.title">Install the citizen wallet on your Android phone</h2>
+        <p class="intro" data-i18n="sandbox.before.text"></p>
+        <a class="button primary" href="/downloads/wallet.apk" data-i18n="sandbox.download.wallet">Download the citizen wallet (APK)</a>
+        <div class="rows">
+          <div class="row"><span class="row-label" data-i18n="sandbox.install.label"></span><span data-i18n="sandbox.install.android"></span></div>
+          <div class="row"><span class="row-label" data-i18n="sandbox.install.howLabel"></span><span data-i18n="sandbox.install.steps"></span></div>
+        </div>
+      </section>
+
+      <section class="wrap section" id="steps">
+        <div class="overline" data-i18n="sandbox.steps.label">Sandbox steps</div>
+        <h2 data-i18n="sandbox.steps.title">How to use the sandbox</h2>
+        <p class="intro muted" data-i18n="sandbox.steps.intro"></p>
+
+        <div class="stages">
+          <div class="stage" id="stage-1">
+            <div class="stage-head">
+              <div class="stage-no">01</div>
+              <div><div class="party" data-i18n="sandbox.party.issuer"></div><h3 data-i18n="sandbox.stage.1"></h3></div>
+            </div>
+
+            <div class="step" id="step-1-1">
+              <div class="step-no">1.1</div>
+              <div>
+                <h4 data-i18n="sandbox.s11.t"></h4>
+                <div class="boxes">
+                  <div class="box ready"><div class="box-label" data-i18n="sandbox.ready"></div><span data-i18n="sandbox.s11.ready"></span></div>
+                  <div class="box"><div class="box-label" data-i18n="sandbox.act"></div><span data-i18n="sandbox.s11.act"></span></div>
+                  <div class="box"><div class="box-label" data-i18n="sandbox.look"></div><span data-i18n="sandbox.s11.look"></span></div>
+                </div>
+                <div class="citizens-block">
+                  <p class="banner" data-i18n="sandbox.citizens.banner"></p>
+                  <p class="status" id="citizens-status" role="status"></p>
+                  <div id="citizens" hidden>
+                    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="citizens-caption">
+                      <table>
+                        <caption id="citizens-caption" class="visually-hidden" data-i18n="sandbox.citizens.caption"></caption>
+                        <thead><tr>
+                          <th scope="col" data-i18n="sandbox.col.name"></th>
+                          <th scope="col" data-i18n="sandbox.col.dob"></th>
+                          <th scope="col" data-i18n="sandbox.col.age"></th>
+                          <th scope="col" data-i18n="sandbox.col.over16"></th>
+                          <th scope="col" data-i18n="sandbox.col.over18"></th>
+                          <th scope="col" data-i18n="sandbox.col.username"></th>
+                        </tr></thead>
+                        <tbody id="citizen-rows"></tbody>
+                      </table>
+                    </div>
+                    <p class="password"><span data-i18n="sandbox.password"></span> <code id="demo-password"></code></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="step" id="step-1-2">
+              <div class="step-no">1.2</div>
+              <div>
+                <h4 data-i18n="sandbox.s12.t"></h4>
+                <div class="boxes">
+                  <div class="box ready"><div class="box-label" data-i18n="sandbox.ready"></div><span data-i18n="sandbox.s12.ready"></span></div>
+                  <div class="box"><div class="box-label" data-i18n="sandbox.act"></div><span data-i18n="sandbox.s12.act"></span></div>
+                  <div class="box"><div class="box-label" data-i18n="sandbox.look"></div><span data-i18n="sandbox.s12.look"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage" id="stage-2">
+            <div class="stage-head">
+              <div class="stage-no">02</div>
+              <div><div class="party" data-i18n="sandbox.party.wallet"></div><h3 data-i18n="sandbox.stage.2"></h3></div>
+            </div>
+            <div class="step" id="step-2-1">
+              <div class="step-no">2.1</div>
+              <div>
+                <h4 data-i18n="sandbox.s21.t"></h4>
+                <div class="boxes">
+                  <div class="box ready"><div class="box-label" data-i18n="sandbox.ready"></div><span data-i18n="sandbox.s21.ready"></span></div>
+                  <div class="box"><div class="box-label" data-i18n="sandbox.act"></div><span data-i18n="sandbox.s21.act"></span></div>
+                  <div class="box"><div class="box-label" data-i18n="sandbox.look"></div><span data-i18n="sandbox.s21.look"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage" id="stage-3">
+            <div class="stage-head">
+              <div class="stage-no">03</div>
+              <div><div class="party" data-i18n="sandbox.party.verifier"></div><h3 data-i18n="sandbox.stage.3"></h3></div>
+            </div>
+            <div class="step" id="step-3-1">
+              <div class="step-no">3.1</div>
+              <div>
+                <h4 data-i18n="sandbox.s31.t"></h4>
+                <div class="boxes">
+                  <div class="box ready"><div class="box-label" data-i18n="sandbox.ready"></div><span data-i18n="sandbox.s31.ready"></span></div>
+                  <div class="box"><div class="box-label" data-i18n="sandbox.act"></div><span data-i18n="sandbox.s31.act"></span></div>
+                  <div class="box"><div class="box-label" data-i18n="sandbox.look"></div><span data-i18n="sandbox.s31.look"></span></div>
+                </div>
+                <div class="actions">
+                  <a class="button primary" href="/verifier/?age=18" data-i18n="sandbox.verifier.web">Open the web verifier (18+)</a>
+                  <a class="button secondary" href="/downloads/verifier-mobile.apk" data-i18n="sandbox.verifier.mobile">Download the mobile verifier (APK)</a>
+                </div>
+                <p class="hint" data-i18n="sandbox.install.android"></p>
+              </div>
+            </div>
+            <div class="step" id="step-3-2">
+              <div class="step-no">3.2</div>
+              <div>
+                <h4 data-i18n="sandbox.s32.t"></h4>
+                <div class="boxes">
+                  <div class="box ready"><div class="box-label" data-i18n="sandbox.ready"></div><span data-i18n="sandbox.s32.ready"></span></div>
+                  <div class="box"><div class="box-label" data-i18n="sandbox.act"></div><span data-i18n="sandbox.s32.act"></span></div>
+                  <div class="box"><div class="box-label" data-i18n="sandbox.look"></div><span data-i18n="sandbox.s32.look"></span></div>
+                </div>
+              </div>
+            </div>
+            <div class="step" id="step-3-3">
+              <div class="step-no">3.3</div>
+              <div>
+                <h4 data-i18n="sandbox.s33.t"></h4>
+                <div class="boxes">
+                  <div class="box ready"><div class="box-label" data-i18n="sandbox.ready"></div><span data-i18n="sandbox.s33.ready"></span></div>
+                  <div class="box"><div class="box-label" data-i18n="sandbox.act"></div><span data-i18n="sandbox.s33.act"></span></div>
+                  <div class="box"><div class="box-label" data-i18n="sandbox.look"></div><span data-i18n="sandbox.s33.look"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="another" id="another">
+          <div class="overline small" data-i18n="sandbox.another.label">Try another case</div>
+          <p data-i18n="sandbox.another.text"></p>
+          <a class="button secondary" href="#step-1-1" data-i18n="sandbox.another.back">Back to 1.1</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-in">
+        <span data-i18n="sandbox.footer.synthetic">Synthetic citizens only.</span>
+        <span><span data-i18n="sandbox.footer.built">Built with Sunbird RC · Open source</span> · <a href="https://db-ip.com" data-i18n="sandbox.footer.dbip">IP geolocation by DB-IP</a> (CC BY 4.0)</span>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -31,3 +31,6 @@ deploy/compose.arm64.yml
 
 # Issuer-migration rollback dumps (scripts/migrate-authority-issuer.sh)
 .migrate-authority-issuer-*.sql
+
+# Sandbox APKs served at /downloads/ (build outputs; see DOWNLOADS_DIR in deploy/docker-compose.yml)
+deploy/downloads/

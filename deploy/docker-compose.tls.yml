@@ -26,6 +26,7 @@ services:
       # host while working locally on plain HTTP.
       - ../services/education-web:/usr/share/nginx/html/education:ro
       - ../services/web-assets:/usr/share/nginx/html/assets:ro
+      - ${DOWNLOADS_DIR:-./downloads}:/usr/share/nginx/html/downloads:ro
       # Read-only: nginx serves the certificate, certbot owns it.
       - /etc/letsencrypt:/etc/letsencrypt:ro
       # Where certbot drops the challenge file on renewal.
