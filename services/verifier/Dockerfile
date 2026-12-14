@@ -8,6 +8,24 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY src ./src
 
+# IP-to-country table for anonymous usage counts: DB-IP "IP to Country Lite",
+# CC BY 4.0 (attribution required on the sandbox page). Kept gzipped; read with
+# node:zlib. DBIP_MONTH defaults to the current month; DB-IP publishes early in
+# the month, so if that month is not up yet (404) the build falls back to the
+# previous month. Override with --build-arg DBIP_MONTH=YYYY-MM.
+ARG DBIP_MONTH=2026-12
+RUN mkdir -p /app/data /data && chown node /data \
+ && base=https://download.db-ip.com/free \
+ && if wget -q -O /app/data/dbip-country.csv.gz "$base/dbip-country-lite-${DBIP_MONTH}.csv.gz"; then \
+      echo "DB-IP table: ${DBIP_MONTH}"; \
+    else \
+      y=${DBIP_MONTH%-*}; m=${DBIP_MONTH#*-}; m=$((10#$m - 1)); \
+      if [ "$m" -eq 0 ]; then m=12; y=$((y - 1)); fi; \
+      prev=$(printf '%04d-%02d' "$y" "$m") \
+      && wget -q -O /app/data/dbip-country.csv.gz "$base/dbip-country-lite-${prev}.csv.gz" \
+      && echo "DB-IP table: ${prev} (fallback; ${DBIP_MONTH} not published)"; \
+    fi
+
 USER node
 
 EXPOSE 4300

@@ -14,7 +14,7 @@ const decided = {
   checks: { proof: 'OK', revocation: 'OK', expiry: 'NOK' },
 };
 
-test('sites', () => assert.deepEqual(SITES, ['verifier', 'social', 'shop']));
+test('sites', () => assert.deepEqual(SITES, ['verifier', 'social', 'shop', 'mobile']));
 
 test('records a final result once, with no holder data', () => {
   let t = 1_000;

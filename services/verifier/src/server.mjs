@@ -22,6 +22,8 @@ import { credentialStatusChecker } from './core/credential-status.mjs';
 import { assertExactClaims } from './core/claim-policy.mjs';
 import { sessionStore } from './core/sessions.mjs';
 import { recentChecks, SITES } from './core/recent.mjs';
+import { usageCounter } from './core/usage.mjs';
+import { loadCountryTable, lookupCountry } from './core/geo.mjs';
 import {
   ageCredentialRequest,
   ageClaim,
@@ -182,6 +184,21 @@ const oid4vc = signers.age;
 const sessions = sessionStore({ ttlSeconds: SESSION_TTL_SECONDS });
 // The anonymous list /try/ shows. In memory and bounded; see core/recent.mjs.
 const recent = recentChecks();
+// Anonymous per-day, per-country, per-flow counts, kept 30 days; see core/usage.mjs.
+const usage = usageCounter({ file: process.env.USAGE_FILE || '/data/usage.json' });
+const countryTable = await loadCountryTable(process.env.GEO_TABLE || '/app/data/dbip-country.csv.gz');
+const flushUsage = () => {
+  try {
+    usage.flush();
+  } catch (err) {
+    console.error(`[verifier] usage flush failed: ${sanitiseDiagnostic(err.message)}`);
+  }
+};
+setInterval(flushUsage, 60_000).unref();
+process.on('SIGTERM', () => {
+  flushUsage();
+  process.exit(0);
+});
 
 // Resolved once, at boot, before the listener opens — see the bottom of this
 // file. Deliberately allowed to throw: a verifier that cannot tell which issuers
@@ -514,6 +531,8 @@ async function createSession(useCaseName = 'age', options = {}) {
     // Which demo site asked (/try/ social or shop, or the verifier page), for the
     // anonymous recent-checks list. Age only.
     site: options.site,
+    // Two-letter code only; the address itself is never stored or logged.
+    country: options.country,
     // Which query check the result must carry, and whether its claims need
     // mapping from the PEX shape before the shared checks run.
     queryMode,
@@ -780,6 +799,9 @@ const server = createServer(async (req, res) => {
     if (req.method === 'GET' && (path === '/recent' || path === '/age/recent')) {
       return send(200, { checks: recent.list() });
     }
+    if (req.method === 'GET' && path === '/usage') {
+      return send(200, usage.snapshot());
+    }
     if (req.method === 'GET' && (path === '/policy' || path === '/age/policy')) {
       return send(200, USE_CASES.age.policy());
     }
@@ -804,7 +826,12 @@ const server = createServer(async (req, res) => {
       if (!SITES.includes(site)) {
         return send(400, { error: 'unsupported_site', supported: SITES });
       }
-      const result = await createSession('age', { threshold, wallet, site });
+      const result = await createSession('age', {
+        threshold,
+        wallet,
+        site,
+        country: lookupCountry(countryTable, req.headers['x-real-ip']),
+      });
       return send(result.status, result.body);
     }
     if (req.method === 'POST' && path.endsWith('/sessions')) {
@@ -820,7 +847,10 @@ const server = createServer(async (req, res) => {
       if (!sessions.get(id)) return send(404, { state: 'expired' });
       abandoned.add(id);
       const cancelled = sessions.get(id);
-      if (cancelled?.useCase === 'age') recent.record(id, cancelled, { state: 'cancelled' });
+      if (cancelled?.useCase === 'age') {
+        recent.record(id, cancelled, { state: 'cancelled' });
+        usage.record(id, cancelled, { state: 'cancelled' });
+      }
       console.log(`[verifier] session ${id} cancelled by the verifier; no decision will be reported`);
       return send(200, { state: 'cancelled' });
     }
@@ -828,7 +858,10 @@ const server = createServer(async (req, res) => {
     if (req.method === 'GET' && match) {
       const session = sessions.get(match[1]);
       const result = await readSession(match[1]);
-      if (session?.useCase === 'age') recent.record(match[1], session, result.body);
+      if (session?.useCase === 'age') {
+        recent.record(match[1], session, result.body);
+        usage.record(match[1], session, result.body);
+      }
       return send(result.status, result.body);
     }
     return send(404, { error: 'not_found' });

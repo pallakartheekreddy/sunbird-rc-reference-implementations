@@ -921,8 +921,12 @@ services:
       # turns verified acreage into a rupee figure a customer reads off a screen,
       # so it must not be editable between demos.
       - ../config/policy:/app/config/policy:ro
+      # Anonymous usage counts (day/country/flow, 30 days). See core/usage.mjs.
+      - verifier-usage:/data
     environment:
       PORT: '4300'
+      USAGE_FILE: /data/usage.json
+      GEO_TABLE: /app/data/dbip-country.csv.gz
       OID4VC_BASE_URL: http://oid4vc-service:3400
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost}
       # The Agriculture policy resolves Farmer and Land from the Authority Service
@@ -1085,3 +1089,5 @@ services:
       timeout: 5s
       retries: 20
 
+volumes:
+  verifier-usage:

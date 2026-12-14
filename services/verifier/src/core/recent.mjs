@@ -6,7 +6,7 @@
 // the holder or link two checks: no transaction id, no holder DID, no claim
 // values beyond the outcome, no IP. It is lost on restart, which is fine.
 
-export const SITES = ['verifier', 'social', 'shop'];
+export const SITES = ['verifier', 'social', 'shop', 'mobile'];
 
 const FINAL = new Set(['decided', 'rejected', 'declined', 'cancelled']);
 
