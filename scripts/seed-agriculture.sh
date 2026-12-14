@@ -23,6 +23,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BASE="${BASE:-http://127.0.0.1:${OPS_PORT:-8088}}"
 REG="$BASE/api/v1"
 
+# shellcheck source=lib/registry-auth.sh
+. "$ROOT/scripts/lib/registry-auth.sh"
+registry_auth_headers || exit 1
+
 green() { printf '  \033[32m✓\033[0m %s\n' "$1"; }
 info()  { printf '  \033[2m·\033[0m %s\n' "$1"; }
 warn()  { printf '  \033[33m!\033[0m %s\n' "$1"; }
@@ -58,7 +62,7 @@ seed() {
   existing="$(fetch_record "$entity" "$field" "$value")"
 
   if [ -z "$existing" ]; then
-    curl -fsS -X POST "$REG/$entity" -H 'content-type: application/json' -d "$body" >/dev/null \
+    curl -fsS -X POST "$REG/$entity" ${REG_AUTH_H[@]+"${REG_AUTH_H[@]}"} -H 'content-type: application/json' -d "$body" >/dev/null \
       || die "creating $entity $value failed"
     green "$value  $label"
     return 0
@@ -83,7 +87,7 @@ print(json.dumps(drift))
     warn "$value differs from the fixture but has no osid to update"
     return 0
   fi
-  curl -fsS -X PUT "$REG/$entity/$osid" -H 'content-type: application/json' -d "$body" >/dev/null \
+  curl -fsS -X PUT "$REG/$entity/$osid" ${REG_AUTH_H[@]+"${REG_AUTH_H[@]}"} -H 'content-type: application/json' -d "$body" >/dev/null \
     || die "updating $entity $value failed"
   green "$value  $label (updated)"
 }

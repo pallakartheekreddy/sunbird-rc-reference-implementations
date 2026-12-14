@@ -24,6 +24,10 @@ envval() { { grep -E "^$1=" "$ENV_FILE" 2>/dev/null || true; } | cut -d= -f2- | 
 BASE="${BASE:-http://127.0.0.1:${OPS_PORT:-8088}}"
 REG="$BASE/api/v1"
 
+# shellcheck source=lib/registry-auth.sh
+. "$ROOT/scripts/lib/registry-auth.sh"
+registry_auth_headers || exit 1
+
 green() { printf '  \033[32m✓\033[0m %s\n' "$1"; }
 info()  { printf '  \033[2m·\033[0m %s\n' "$1"; }
 die()   { printf '  \033[31m✗\033[0m %s\n' "$1" >&2; exit 1; }
@@ -67,7 +71,7 @@ seed() {
   local citizen_id="$1" body="$2" label="$3" existing
   existing="$(fetch_record "$citizen_id")"
   if [ -n "$existing" ]; then info "$citizen_id already present"; return 0; fi
-  curl -fsS -X POST "$REG/AgeCitizen" -H 'content-type: application/json' -d "$body" >/dev/null \
+  curl -fsS -X POST "$REG/AgeCitizen" ${REG_AUTH_H[@]+"${REG_AUTH_H[@]}"} -H 'content-type: application/json' -d "$body" >/dev/null \
     && green "$label" || die "seeding $citizen_id failed"
 }
 
@@ -99,7 +103,7 @@ for k in ('osid', '_osSignedData', '@type', 'osOwner'):
     r.pop(k, None)
 print(json.dumps(r))
 ")"
-  curl -fsS -X PUT "$REG/AgeCitizen/$osid" -H 'content-type: application/json' -d "$updated" >/dev/null \
+  curl -fsS -X PUT "$REG/AgeCitizen/$osid" ${REG_AUTH_H[@]+"${REG_AUTH_H[@]}"} -H 'content-type: application/json' -d "$updated" >/dev/null \
     && green "$label refreshed: $current -> $want_dob" \
     || warn "$citizen_id refresh failed; the boundary test will report it as stale"
 }
