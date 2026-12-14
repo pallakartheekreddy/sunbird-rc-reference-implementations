@@ -5,7 +5,8 @@
 # every issuer's signing key (sandbox-rc, 10 Dec). Here the data lives on the
 # vault-data volume and the single unseal key + root token are written once to
 # /vault/keys/init.json (a host directory, mode 600, never committed). On start:
-# not initialised -> init and save; then unseal with the saved key.
+# not initialised -> init and save (refused if a saved key already exists); then
+# unseal with the saved key and make sure the services' token exists.
 #
 # The services' token (VAULT_TOKEN in .env) is created at init with that exact
 # id, so an existing .env keeps working. Sandbox/dev only: the unseal key sits
@@ -36,11 +37,19 @@ while [ "$rc" -eq 1 ]; do
 done
 
 if vault status 2>/dev/null | grep -q '^Initialized *false'; then
+  # Empty storage next to saved keys means the vault-data volume was lost or
+  # swapped. Initialising would overwrite the only copy of the old unseal key and
+  # root token, so stop and let an operator decide.
+  if [ -f "$KEYS" ]; then
+    echo "vault: storage is NOT initialised but $KEYS already exists." >&2
+    echo "vault: refusing to init (it would overwrite the saved keys). Restore the vault-data" >&2
+    echo "vault: volume that matches $KEYS, or move $KEYS aside to start a new, empty Vault." >&2
+    kill "$pid"; exit 1
+  fi
   vault operator init -key-shares=1 -key-threshold=1 -format=json > "$KEYS.tmp"
   chmod 600 "$KEYS.tmp"
   chown "$(stat -c %u:%g /vault/keys)" "$KEYS.tmp"
   mv "$KEYS.tmp" "$KEYS"
-  fresh=1
   echo "vault: initialised; keys saved to $KEYS"
 fi
 
@@ -49,8 +58,12 @@ key=$(grep -A1 '"unseal_keys_b64"' "$KEYS" | tail -1 | tr -d ' ",')
 vault operator unseal "$key" >/dev/null
 echo "vault: unsealed"
 
-if [ "${fresh:-0}" = 1 ]; then
-  root=$(grep '"root_token"' "$KEYS" | cut -d'"' -f4)
+# Every start, not just after init: a token that was revoked, or never created
+# because a start died between init and here, is recreated with the same id.
+root=$(grep '"root_token"' "$KEYS" | cut -d'"' -f4)
+if VAULT_TOKEN="$root" vault token lookup "$SERVICE_TOKEN" >/dev/null 2>&1; then
+  echo "vault: service token present"
+else
   VAULT_TOKEN="$root" vault token create -id="$SERVICE_TOKEN" -policy=root -orphan >/dev/null
   echo "vault: service token created"
 fi
