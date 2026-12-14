@@ -93,7 +93,7 @@ const EDUCATION_WITHHELD = [
 const USE_CASES = {
   age: {
     api: `${BASE}/api/verifier`,
-    sessionQuery: `?threshold=${AGE_THRESHOLD}`,
+    sessionQuery: `?threshold=${AGE_THRESHOLD}&site=mobile`,
     eyebrow: 'AGE-RESTRICTED SERVICE',
     title: `Prove you are over ${AGE_THRESHOLD}`,
     lede: `This app asks your wallet for one thing only — whether you are over ${AGE_THRESHOLD}. Not your date of birth, not your name.`,

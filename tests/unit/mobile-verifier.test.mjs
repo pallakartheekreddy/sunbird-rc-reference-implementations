@@ -81,6 +81,13 @@ describe('the mobile verifier’s channels', () => {
     ]);
   });
 
+  test('the age channel tells the verifier it is the mobile app', () => {
+    // The verifier service keys its site on `site=`; without it the mobile app's
+    // sessions are indistinguishable from the web portal's.
+    const age = APP.slice(APP.indexOf('  age: {'), APP.indexOf('  agriculture: {'));
+    assert.match(age, /sessionQuery: `\?threshold=\$\{AGE_THRESHOLD\}&site=mobile`/);
+  });
+
   test('the two Education channels are named for their own party, not for Education', () => {
     // A university admissions office and an employer are two parties. One app
     // named "Education Verifier" would mislabel one of them on the home screen,
