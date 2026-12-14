@@ -37,3 +37,6 @@ deploy/downloads/
 
 # Vault unseal key + root token (deploy/vault/entrypoint.sh). Never committed.
 deploy/vault-keys/
+
+# phone-run screen recordings are large; kept out of git
+docs/evidence/01-age/phone-run-*/*.mp4
