@@ -68,6 +68,7 @@ No failed or rolled-back migration. Same results on the host at the switch.
   REGISTRY_AUTH_ENABLED=true in .env (kept; see Blocked)
   CREDENTIAL_SERVICE_PUBLIC_URL not set: nginx has no public route for the
     credentials service, so a public status-list URI would not resolve.
+    (superseded — commit f2c8426 serves /credentials/status-list/ publicly)
 
 == Switch (outage 11:19:11 -> 11:24:43) ==
 11:19:11 merged tree rsynced (no --delete; excludes .env, registry.env, vendor, keys)
@@ -96,7 +97,7 @@ after run 2:           did:web:sandbox-rc.sunbird.org:1a42c995-dc25-43ef-bb97-1d
 VERIFIER_DID           1d17dddf-... -> 2473ca42-d111-4850-990c-214caf4918cb (unchanged in run 2)
 Run 2: all 14 *_DID keys in .env identical to run 1 ("reusing" for every issuer).
 
-== Seeds: BLOCKED ==
+== Seeds: BLOCKED == (superseded — see Follow-up)
 seed-age-citizens.sh -> POST /api/v1/AgeCitizen 401. The host registry runs with
 REGISTRY_AUTH_ENABLED=true (students realm, for Brazil); AgeCitizen has roles [].
 Same applies to the farmer/education registry seeds. Not worked around: both
@@ -104,11 +105,11 @@ fixes (allow anonymous writes in the schema, or use the registry admin client
 secret for a token) need an owner decision.
 Effect: /api/sandbox/citizens returns 0 citizens; age issuance answers unknown_citizen.
 
-== Cron ==
+== Cron == (superseded — see Follow-up: the cron now seeds 8 records)
 17 0 * * * cd /home/rc/age-demo && scripts/seed-age-citizens.sh >> /home/rc/seed-age.log 2>&1
 (installed; fails with 401 until the registry-auth decision above)
 
-== Regressions: e2e on the host (node:20-alpine, --network host) ==
+== Regressions: e2e on the host (node:20-alpine, --network host) == (superseded — see run 3)
 tests 165, pass 37, fail 116, skipped 12. Log: ~/e2e-run1-20261214.log
 Causes:
   * no seeded AgeCitizen / FarmerRecord / education records (registry 401 above): most failures
@@ -117,7 +118,7 @@ Causes:
   * student-isolation / student-presentation: Brazil suites, not run before here
 Not run: the education/agriculture evidence checks (depend on the same seeds).
 
-== Public checks (11:3x) ==
+== Public checks (11:3x) == (superseded — see Follow-up: 8 citizens, age issue+verify done)
 / 302 -> /console/; /sandbox/ /verifier/ /try/ /console/ /admissions/ /employer/
 /bank/ /presentation/ 200; /downloads/wallet.apk and verifier-mobile.apk 200
 application/vnd.android.package-archive; /api/sandbox/citizens 200 but 0 citizens;

@@ -40,3 +40,6 @@ deploy/vault-keys/
 
 # phone-run screen recordings are large; kept out of git
 docs/evidence/01-age/phone-run-*/*.mp4
+
+# Local screenshots of the live sandbox UI
+docs/evidence/01-age/sandbox-ui/

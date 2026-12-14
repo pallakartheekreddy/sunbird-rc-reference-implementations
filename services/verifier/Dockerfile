@@ -10,9 +10,10 @@ COPY src ./src
 
 # IP-to-country table for anonymous usage counts: DB-IP "IP to Country Lite",
 # CC BY 4.0 (attribution required on the sandbox page). Kept gzipped; read with
-# node:zlib. DBIP_MONTH defaults to the current month; DB-IP publishes early in
-# the month, so if that month is not up yet (404) the build falls back to the
-# previous month. Override with --build-arg DBIP_MONTH=YYYY-MM.
+# node:zlib. DBIP_MONTH is pinned below (an ARG default cannot run `date`), so
+# bump it, or pass --build-arg DBIP_MONTH=$(date +%Y-%m), to get a newer table.
+# If that month is not published yet (404) the build falls back to the previous
+# month.
 ARG DBIP_MONTH=2026-12
 RUN mkdir -p /app/data /data && chown node /data \
  && base=https://download.db-ip.com/free \

@@ -10,6 +10,34 @@ and verifier policies.
 - Node.js 22 or later
 - A fixed public HTTPS hostname when a physical mobile wallet is used
 
+## Core images (build them first)
+
+The five core images (`sunbird-rc-core`, `-identity-service`,
+`-credential-schema`, `-credentials-service`, `-oid4vc-service`) are pulled from
+`${CORE_IMAGE_REPO}/<name>:${CORE_IMAGE_TAG}`, by default
+`ghcr.io/pallakartheekreddy/<name>:v2.1.1-b0deb64f-age.1`. They are not on ghcr
+yet: the 23 Dec 2026 release publishes them. Until then a fresh clone cannot
+pull them, so build them locally under exactly these tags:
+
+- Source: branch `age-sandbox-core` of
+  https://github.com/pallakartheekreddy/sunbird-rc-core-agri (upstream
+  sunbird-rc-core `v2.1.1` @ `b0deb64f` plus the patches in
+  `patches/oid4vc-service/`). Applying those patches to upstream gives the same
+  tree.
+- Commands and the tree check: `patches/oid4vc-service/README.md`. The oid4vc
+  image is:
+
+```bash
+git clone -b age-sandbox-core https://github.com/pallakartheekreddy/sunbird-rc-core-agri.git
+cd sunbird-rc-core-agri
+docker build --platform linux/amd64 \
+  -t ghcr.io/pallakartheekreddy/sunbird-rc-oid4vc-service:v2.1.1-b0deb64f-age.1 \
+  -f services/oid4vc-service/Dockerfile services/oid4vc-service
+```
+
+- The other four are upstream v2.1.1 built unchanged from their own directories
+  (`services/*`; the registry from the repo root) and tagged the same way.
+
 ## Start the stack
 
 ```bash
@@ -26,6 +54,17 @@ npm install
 
 For a mobile device, configure the public HTTPS origin before bootstrapping or
 issuing credentials. See `scripts/enable-https.sh` and `deploy/env.example`.
+
+A public sandbox (`SANDBOX_PUBLIC_CITIZENS=true`) must also set
+`SANDBOX_CITIZEN_PASSWORD` in `deploy/.env` before bootstrapping. That page
+publishes it, and it belongs only to the citizens in `deploy/sandbox-citizens.json`.
+Unset, it falls back to `DEMO_CITIZEN_PASSWORD`, which also unlocks every
+`farmer.*` and `learner.*` account.
+
+Vault keeps its signing keys on the `vault-data` volume, and its unseal key and
+root token in `deploy/vault-keys/init.json`. Back up `deploy/vault-keys/` and the
+`vault-data` volume together: neither works without the other, and Vault refuses
+to start with keys but empty storage.
 
 ## Open the applications
 
