@@ -1,0 +1,128 @@
+Sandbox deploy: sunbird-rc v2.1.1 + feat/age-sandbox -> sandbox-rc.sunbird.org
+Date: 14 Dec 2026 (all times UTC). No secrets in this file: .env and key files
+were inspected by key name only.
+
+== Step 1. Inspect (11:05) ==
+Host: rc-sandbox, x86_64, 2 vCPU, 7.7 GB RAM. / 29G, 4.6G free.
+Dir /home/rc/age-demo (NOT a git checkout). Compose project sunbird-rc-age,
+run as: docker compose -p sunbird-rc-age -f docker-compose.yml -f docker-compose.tls.yml
+25 containers up, all healthy. Defined but stopped (left stopped): oid4vc-horizonte,
+oid4vc-atlantico, oid4vc-aurora.
+Images before (service -> image, id):
+  registry            localhost/sunbird-rc-registry:local                  8d455cf514bc
+  identity            localhost/sunbird-rc-identity:local                  bfaae8568247
+  credential-schema   localhost/sunbird-rc-credential-schema:local         e04614188564
+  credential          localhost/sunbird-rc-credential:local                c6e4f87abcdd
+  oid4vc-* (10)       sunbird-rc-oid4vc-service:keycloak-fix-demo.5d2c0d79 cab203087475
+  oid4vc-dps/stephen  localhost/sunbird-rc-oid4vc-service:demo             65e8ff3b3396
+  authority-service   localhost/authority-service:latest                   25bb7c0adc6c
+  authority-admin-ui  localhost/authority-admin-ui:latest                  20c5c2e2ca77
+  presentation-demo   presentation-demo:demo                               deb0f166925f
+  age-issuer          sunbird-rc-age-age-issuer:latest                     d522b8a13edf
+  verifier            sunbird-rc-age-verifier:latest                       86958568274d
+  vault               hashicorp/vault:1.13.3 (server -dev, in-memory)
+  keycloak            quay.io/keycloak/keycloak:26.0 (start-dev, H2 in container layer)
+  db                  postgres:14 (anonymous volume 78ece316...)
+Full per-container list: ~/backups/pre-v2.1.1-20261214T110803Z/container-images.txt
+
+Backups (host):
+  ~/backups/age-demo-pre-v2.1.1-20261214T110803Z.tgz   (37 MB; ~/age-demo minus
+      node_modules, vendor/, services/verifier-mobile/android/ build output)
+  ~/backups/pre-v2.1.1-20261214T110803Z/ (mode 700)
+      env.bak (600), pg_dumpall.sql.gz (6 databases), docker-compose.yml,
+      docker-compose.tls.yml, container-images.txt,
+      keycloak-h2/ (copy of the live H2 file),
+      keycloak-realm-export/ (kc.sh export of that copy, run in a throwaway
+      container: age, agriculture, authority, education, master, students realms + users)
+
+Reconcile (ruling 2): host tree matched repo commit 357c63c + the admin_console
+stash fbe1710 + 26 host-only edits. Committed locally as branch
+host-snapshot-20261214 (639ad68, off 357c63c), then merged feat/age-sandbox
+(18f023b). Not pushed.
+
+== Migration rehearsal (ruling 6), local, before the switch ==
+Fresh host pg_dumpall restored into a throwaway postgres:14; v2.1.1 images
+(identity, credential-schema, credentials, core/registry) started against it.
+  identity          applied 20261118121946_add_signing_keys; healthy
+  credentials       applied 5 status-list migrations (20261120..20261209); healthy
+  credential-schema no pending migrations; healthy
+  registry          started; AgeCitizen/Student/Enrollment/Institute/FarmerRecord/
+                    SchoolRecord schemas load; 83 Student records readable
+No failed or rolled-back migration. Same results on the host at the switch.
+
+== Host-only differences kept ==
+  deploy/.env                       all values kept; only added SANDBOX_PUBLIC_CITIZENS=true
+                                    (REGISTRY_IMAGE / CREDENTIALS_IMAGE / OID4VC_IMAGE remain but are
+                                    no longer read by the core services)
+  deploy/registry.env               host file (students realm, its client secret)
+  deploy/keycloak/realm-students.json   host-only
+  config/trust/issuers.authority.json   host file (fixed today)
+  registry-schemas/Enrollment, Institute, Student.json; bindings/; demo/fixtures/students/
+  services oid4vc-horizonte/atlantico/aurora (defined, stopped, left stopped),
+    oid4vc-dps, oid4vc-stephen, presentation-demo (not recreated), authority-service
+    IDP_*/bindings env, authority-admin-ui ISSUER_URL/VCT env
+  nginx routes-console.conf (/ -> /console/), TLS overlay + certificates
+  Keycloak on H2 inside its container (host removed the Postgres-backed config).
+    db and keycloak get NO logging: block, so Compose does not recreate them.
+  ADVERTISE_OWN_CREDENTIALS_ONLY=false in .env (since Oct; kept)
+  REGISTRY_AUTH_ENABLED=true in .env (kept; see Blocked)
+  CREDENTIAL_SERVICE_PUBLIC_URL not set: nginx has no public route for the
+    credentials service, so a public status-list URI would not resolve.
+
+== Switch (outage 11:19:11 -> 11:24:43) ==
+11:19:11 merged tree rsynced (no --delete; excludes .env, registry.env, vendor, keys)
+Config-hash compare: db, keycloak, dps, stephen, presentation-demo, horizonte/
+atlantico/aurora unchanged (not recreated); all others recreated.
+vault, redis -> identity, credential-schema, credential, registry (v2.1.1)
+-> oid4vc-* (10), age-issuer, verifier (new builds), authority-*, nginx. All healthy.
+New images: ghcr.io/pallakartheekreddy/sunbird-rc-*:v2.1.1-b0deb64f-age.1
+  core 1ea40904094d, identity 36bea69bfe4c, credentials 25caabe5a52b,
+  credential-schema 4e26d232c7a4, oid4vc 453e7fbf37f3;
+  verifier 5922a22f53bf, age-issuer 4ffa5fff14ae (old ones tagged :pre-v2.1.1).
+11:24:43 bootstrap run 1 done.
+
+== Vault persistence (ruling 3) ==
+deploy/vault/entrypoint.sh: file storage on volume sunbird-rc-age_vault-data, init
+once, key + root token in ~/age-demo/deploy/vault-keys/init.json (rc, 600, dir 700),
+unseal on every start, service token keeps the .env VAULT_TOKEN id.
+Proof: 11:24:51 `docker compose restart vault` -> 11:24:55 "vault: unsealed";
+kv/rcw/identity/private_keys/ holds 14 keys after the restart;
+POST /utils/sign with AGE_ISSUER_DID after the restart -> 201.
+
+== DIDs (ruling 4) ==
+AGE_ISSUER_DID before: did:web:sandbox-rc.sunbird.org:c97bb3a3-30c4-47ce-89e8-db7b209baec2
+after run 1:           did:web:sandbox-rc.sunbird.org:1a42c995-dc25-43ef-bb97-1de69d81f90a
+after run 2:           did:web:sandbox-rc.sunbird.org:1a42c995-dc25-43ef-bb97-1de69d81f90a
+VERIFIER_DID           1d17dddf-... -> 2473ca42-d111-4850-990c-214caf4918cb (unchanged in run 2)
+Run 2: all 14 *_DID keys in .env identical to run 1 ("reusing" for every issuer).
+
+== Seeds: BLOCKED ==
+seed-age-citizens.sh -> POST /api/v1/AgeCitizen 401. The host registry runs with
+REGISTRY_AUTH_ENABLED=true (students realm, for Brazil); AgeCitizen has roles [].
+Same applies to the farmer/education registry seeds. Not worked around: both
+fixes (allow anonymous writes in the schema, or use the registry admin client
+secret for a token) need an owner decision.
+Effect: /api/sandbox/citizens returns 0 citizens; age issuance answers unknown_citizen.
+
+== Cron ==
+17 0 * * * cd /home/rc/age-demo && scripts/seed-age-citizens.sh >> /home/rc/seed-age.log 2>&1
+(installed; fails with 401 until the registry-auth decision above)
+
+== Regressions: e2e on the host (node:20-alpine, --network host) ==
+tests 165, pass 37, fail 116, skipped 12. Log: ~/e2e-run1-20261214.log
+Causes:
+  * no seeded AgeCitizen / FarmerRecord / education records (registry 401 above): most failures
+  * "issuer advertises 9 credentials; expected exactly its own" (29): host
+    ADVERTISE_OWN_CREDENTIALS_ONLY=false, a pre-existing host setting
+  * student-isolation / student-presentation: Brazil suites, not run before here
+Not run: the education/agriculture evidence checks (depend on the same seeds).
+
+== Public checks (11:3x) ==
+/ 302 -> /console/; /sandbox/ /verifier/ /try/ /console/ /admissions/ /employer/
+/bank/ /presentation/ 200; /downloads/wallet.apk and verifier-mobile.apk 200
+application/vnd.android.package-archive; /api/sandbox/citizens 200 but 0 citizens;
+POST /api/verifier/sessions?threshold=18 -> 201;
+/dps /stephen /school /farmer / issuer metadata 200.
+APK sha256 on host: wallet 0dd70818..., verifier-mobile 3c301747... (match).
+Full age issue+verify (adult APPROVED, Priya DENIED): NOT possible, blocked on seeding.
+Brazil/Authority issuer key recovery (ruling 5): NOT run, see report.
