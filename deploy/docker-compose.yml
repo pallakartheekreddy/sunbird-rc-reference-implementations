@@ -893,6 +893,11 @@ services:
       # fixtures create a SECOND schema with the same name and vct under an
       # untrusted issuer, so resolving by name alone would be ambiguous.
       AGE_ISSUER_DID: ${AGE_ISSUER_DID:-}
+      # Sandbox only: publishes the shared demo password. See env.example.
+      SANDBOX_PUBLIC_CITIZENS: ${SANDBOX_PUBLIC_CITIZENS:-false}
+      DEMO_CITIZEN_PASSWORD: ${DEMO_CITIZEN_PASSWORD:-}
+    volumes:
+      - ./sandbox-citizens.json:/app/config/sandbox-citizens.json:ro
     healthcheck:
       test: ['CMD-SHELL', 'wget -q -O- http://127.0.0.1:4200/healthz >/dev/null || exit 1']
       interval: 10s

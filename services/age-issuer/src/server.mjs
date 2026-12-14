@@ -6,7 +6,9 @@
 // SCOPE NOTE after the Iteration 01 review: the charter now requires issuance to
 // be initiated and completed INSIDE the wallet, authenticated through Keycloak,
 // with no issuance QR and no issuer-counter page. So this service no longer
-// renders a QR or lists citizens, and the wallet-driven path will resolve claims
+// renders a QR or lists citizens (one intentional reversal: GET /sandbox/citizens,
+// a read-only list of synthetic citizens plus the shared demo password, served
+// only when SANDBOX_PUBLIC_CITIZENS=true, for sandbox deployments), and the wallet-driven path will resolve claims
 // in oid4vc-service from the authenticated subject instead. What remains here is
 // kept for automated protocol evidence until that lands, and its derivation
 // rules (src/age-claims.mjs) stay as the reference implementation.
@@ -21,6 +23,8 @@ import { deriveAgeClaims, ageClaimsValidUntil } from './age-claims.mjs';
 import { registryClient } from './registry.mjs';
 import { oid4vcClient } from './oid4vc.mjs';
 import { offerFormat, claimsForSchema } from './formats.mjs';
+import { readFileSync } from 'node:fs';
+import { createSandboxHandler } from './sandbox-citizens.mjs';
 import { createTryHandler, cleanupTryCitizens } from './try-citizens.mjs';
 
 const PORT = Number(process.env.PORT || 4200);
@@ -99,6 +103,17 @@ async function issueOffer(citizenId, format = CREDENTIAL_FORMAT, { expirationDat
 
 const handleTry = createTryHandler({ registry, issueOffer });
 
+// The mapping file is read only when the flag is on; off means off, not "empty".
+const sandboxEnabled = process.env.SANDBOX_PUBLIC_CITIZENS === 'true';
+const handleSandbox = createSandboxHandler({
+  registry,
+  enabled: sandboxEnabled,
+  password: process.env.DEMO_CITIZEN_PASSWORD || '',
+  mappings: sandboxEnabled
+    ? JSON.parse(readFileSync(process.env.SANDBOX_CITIZENS_FILE || '/app/config/sandbox-citizens.json', 'utf8'))
+    : [],
+});
+
 const routes = {
   'GET /healthz': async () => ({ status: 200, body: { status: 'UP', service: 'age-issuer' } }),
 
@@ -124,6 +139,9 @@ const routes = {
     // Optional: 'ldp_vc' for Inji-based wallets; defaults to CREDENTIAL_FORMAT.
     return issueOffer(citizenId, offerFormat(body?.format, CREDENTIAL_FORMAT));
   },
+
+  // PUBLIC (via nginx) but only when SANDBOX_PUBLIC_CITIZENS=true; otherwise 404.
+  'GET /sandbox/citizens': () => handleSandbox(),
 
   // PUBLIC (via nginx, rate-limited): anyone can create a test citizen. An
   // unexpected failure answers a fixed error, never the upstream message, which
