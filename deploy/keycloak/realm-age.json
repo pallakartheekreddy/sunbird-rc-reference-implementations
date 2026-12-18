@@ -56,6 +56,16 @@
       "protocolMappers": []
     },
     {
+      "name": "ageproof",
+      "description": "OID4VCI scope for the Proof of Age credential (AgeProof), as advertised in issuer metadata",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": []
+    },
+    {
       "name": "age-verification-credential-unlisted-issuer",
       "description": "OID4VCI scope for the negative-fixture credential from the unlisted issuer",
       "protocol": "openid-connect",
@@ -102,7 +112,8 @@
       ],
       "optionalClientScopes": [
         "age-verification-credential",
-        "age-verification-credential-unlisted-issuer"
+        "age-verification-credential-unlisted-issuer",
+        "ageproof"
       ]
     },
     {

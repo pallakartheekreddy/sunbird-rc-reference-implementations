@@ -329,7 +329,7 @@ print(json.dumps({
         # `locale` is REQUIRED on a display entry. Without it a wallet fetching
         # the SD-JWT VC Type Metadata fails to parse it and shows only
         # "something went wrong", with no clue that the cause is here.
-        "display": [{"name": spec["name"], "locale": "en-US"}],
+        "display": [{"name": spec.get("displayName", spec["name"]), "locale": "en-US"}],
     },
 }))
 SPEC
@@ -425,6 +425,8 @@ SPECS="$ROOT/scripts/credential-specs.py"
 create_schema "$(python3 "$SPECS" age "$AGE_ISSUER_DID" "$VCT_SLUG")"
 # The same credential as ldp_vc (Inji Wallet, Inji SDK apps): age answers only.
 create_schema "$(python3 "$SPECS" age-w3c "$AGE_ISSUER_DID" "$VCT_SLUG")"
+# Proof of Age: age_over_13/16/18/21 by those names, for the reference verifier's age applications.
+create_schema "$(python3 "$SPECS" age-proof "$AGE_ISSUER_DID" 'age-proof')"
 
 # Iteration 02. Two credentials, two authors: the schema `author` DID is what
 # becomes the credential's `iss`, so it is what makes these two INDEPENDENT

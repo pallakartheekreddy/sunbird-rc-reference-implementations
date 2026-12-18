@@ -6,7 +6,7 @@ claim descriptions is far more text than a shell script can carry legibly, and
 bash 3.2 (still the default on macOS) cannot parse a heredoc inside $(...) in a
 function body at all.
 
-Usage: credential-specs.py <age|age-w3c|farmer|land|school|college|university> <author-did> <vct-slug>
+Usage: credential-specs.py <age|age-w3c|age-proof|farmer|land|school|college|university> <author-did> <vct-slug>
 Prints one JSON spec for scripts/bootstrap.sh's create_schema.
 """
 import json
@@ -54,6 +54,35 @@ SPECS = {
         },
         "required": ["ageOver16", "ageOver18"],
         "formats": ["ldp_vc"],
+    },
+    # Proof of Age, for the reference verifier's age applications (romitshah02/
+    # sunbird-rc-reference-verifier, branch age-verification-applications): they
+    # ask for `age_over_NN` by that exact name. Same issuer and registry;
+    # oid4vc-service derives any age_over_NN from dateOfBirth, so this needs no
+    # code. Follows the AgeProof schema supplied for it, with two deliberate
+    # differences forced by this stack: additionalProperties is true (issuance
+    # adds credentialSubject.id) and the vct is stored as a slug (see step 4).
+    "age-proof": {
+        "name": "AgeProof",
+        "displayName": "Proof of Age",
+        "id": "AgeProof-1.0",
+        "tags": ["age-verification"],
+        "description": (
+            "Proof of age: age_over_13, age_over_16, age_over_18 and age_over_21, derived by the "
+            "issuer from the authoritative date of birth. No name, no date of birth."
+        ),
+        "properties": {
+            "age_over_13": {"type": "boolean"},
+            "age_over_16": {"type": "boolean"},
+            "age_over_18": {"type": "boolean"},
+            "age_over_21": {"type": "boolean"},
+        },
+        # None required: the applications request every required claim on top of
+        # the one they ask for, which would send all four answers to every check.
+        "required": [],
+        # The applications request exactly the format the schema declares, and
+        # Inji compares it by name; core issues dc+sd-jwt.
+        "formats": ["dc+sd-jwt"],
     },
     "farmer": {
         "name": "Farmer Identity Credential",

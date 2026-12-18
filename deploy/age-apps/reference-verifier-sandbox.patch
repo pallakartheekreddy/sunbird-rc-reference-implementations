@@ -1,0 +1,89 @@
+diff --git a/Dockerfile b/Dockerfile
+index 41f63cd..baa4509 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -5,6 +5,8 @@ COPY package.json package-lock.json ./
+ COPY server/package.json server/package-lock.json server/
+ RUN npm ci --ignore-scripts && npm ci --ignore-scripts --prefix server
+ COPY . .
++ARG BASE_PATH=/
++ENV BASE_PATH=$BASE_PATH
+ # SPA -> /app/dist, BFF -> /app/server/dist
+ RUN npm run build
+ 
+diff --git a/server/src/config.ts b/server/src/config.ts
+index 4da593e..5d77060 100644
+--- a/server/src/config.ts
++++ b/server/src/config.ts
+@@ -76,6 +76,9 @@ export interface Config {
+   schemaAllowlist: string[]
+   // Schema id of the age credential (the "Age check" tab). Null = tab off.
+   ageSchemaId: string | null
++  // Issuer public URL. Sunbird RC stores a schema's vct as a bare slug and issues it as
++  // <issuer>/vct/<slug>; with this set, a relative vct is requested in that absolute form.
++  vctBaseUrl?: string | null
+   allowPrivateNets: boolean
+   fetchTimeoutMs: number
+   maxFetchBytes: number
+@@ -215,6 +218,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, io: ConfigIo): Config {
+     schemaToken: env.SCHEMA_TOKEN?.trim() || null,
+     schemaAllowlist: csv(env.SCHEMA_URL_ALLOWLIST),
+     ageSchemaId,
++    vctBaseUrl: baseUrl(env.VCT_BASE_URL),
+     allowPrivateNets: bool(env.ALLOW_PRIVATE_NETS),
+     fetchTimeoutMs: int('FETCH_TIMEOUT_MS', env.FETCH_TIMEOUT_MS, 10000, 1),
+     maxFetchBytes: int('MAX_FETCH_BYTES', env.MAX_FETCH_BYTES, 256 * 1024, 1),
+diff --git a/server/src/schema-request.ts b/server/src/schema-request.ts
+index 667b0b2..4bac172 100644
+--- a/server/src/schema-request.ts
++++ b/server/src/schema-request.ts
+@@ -18,7 +18,7 @@ export class SchemaError extends Error {
+ 
+ export type SchemaConfig = Pick<
+   Config,
+-  'schemaBaseUrl' | 'schemaToken' | 'schemaAllowlist' | 'allowPrivateNets' | 'fetchTimeoutMs' | 'maxFetchBytes'
++  'schemaBaseUrl' | 'schemaToken' | 'vctBaseUrl' | 'schemaAllowlist' | 'allowPrivateNets' | 'fetchTimeoutMs' | 'maxFetchBytes'
+ >
+ 
+ // A schema reduced to what the builder needs.
+@@ -344,6 +344,8 @@ export async function buildSchemaQuery(cfg: SchemaConfig, req: unknown): Promise
+   if (!isObj(req)) throw new SchemaError('BAD_SCHEMA_REF')
+   const style = req.query ?? 'dcql'
+   if (style !== 'dcql' && style !== 'pex') throw new SchemaError('BAD_SCHEMA_REF')
+-  const def = await loadSchema(cfg, req.schemaRef)
++  let def = await loadSchema(cfg, req.schemaRef)
++  // A relative vct (a slug) is what the schema service stores; the credential carries <issuer>/vct/<slug>.
++  if (def.vct && cfg.vctBaseUrl && !/^[a-z][a-z0-9+.-]*:/i.test(def.vct)) def = { ...def, vct: `${cfg.vctBaseUrl}/vct/${def.vct}` }
+   return style === 'pex' ? { presentation_definition: buildPresentationDefinition(def, req.format, req.fields) } : { dcql_query: buildDcql(def, req.format, req.fields) }
+ }
+diff --git a/src/api.ts b/src/api.ts
+index f94e6b8..dde3500 100644
+--- a/src/api.ts
++++ b/src/api.ts
+@@ -7,8 +7,10 @@ export async function call(path: string, init?: RequestInit): Promise<{ res: Res
+   let res: Response
+   try {
+     // Same-origin BFF calls only: reject anything that resolves elsewhere or outside /api/.
+-    const url = new URL(path, location.origin)
+-    if (url.origin !== location.origin || !url.pathname.startsWith('/api/')) throw new AppError('network')
++    // Under a sub-path (vite `base`), /api/... becomes <base>api/... so the proxy routes it here.
++    const api = `${import.meta.env.BASE_URL}api/`
++    const url = new URL(path.replace(/^\/api\//, api), location.origin)
++    if (url.origin !== location.origin || !url.pathname.startsWith(api)) throw new AppError('network')
+     res = await fetch(url, init)
+   } catch (err) {
+     if (isAbort(err)) throw err
+diff --git a/vite.config.ts b/vite.config.ts
+index 5c88ff8..4e3680e 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -3,7 +3,8 @@ import { defineConfig } from 'vite'
+ 
+ // https://vite.dev/config/
+ export default defineConfig({
+-  base: '/',
++  // BASE_PATH serves the SPA under a sub-path (e.g. /age-apps/); the BFF stays at the proxy's root.
++  base: process.env.BASE_PATH || '/',
+   plugins: [react()],
+   server: {
+     // Listen on IPv4 loopback: Tailscale serve/funnel forwards to 127.0.0.1, while Vite's default
