@@ -98,7 +98,7 @@ services:
   # only writer.
   registry:
     logging: *logging
-    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-core:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
+    image: ${RC_IMAGE_REPO:-ghcr.io/sunbird-rc}/sunbird-rc-core:${RC_IMAGE_TAG:-v2.2.0}
     platform: linux/amd64
     restart: unless-stopped
     depends_on:
@@ -132,7 +132,7 @@ services:
 
   identity:
     logging: *logging
-    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-identity-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
+    image: ${RC_IMAGE_REPO:-ghcr.io/sunbird-rc}/sunbird-rc-identity-service:${RC_IMAGE_TAG:-v2.2.0}
     platform: linux/amd64
     restart: unless-stopped
     depends_on:
@@ -162,7 +162,7 @@ services:
 
   credential-schema:
     logging: *logging
-    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-credential-schema:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
+    image: ${RC_IMAGE_REPO:-ghcr.io/sunbird-rc}/sunbird-rc-credential-schema:${RC_IMAGE_TAG:-v2.2.0}
     platform: linux/amd64
     restart: unless-stopped
     depends_on:
@@ -182,7 +182,7 @@ services:
 
   credential:
     logging: *logging
-    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-credentials-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
+    image: ${RC_IMAGE_REPO:-ghcr.io/sunbird-rc}/sunbird-rc-credentials-service:${RC_IMAGE_TAG:-v2.2.0}
     platform: linux/amd64
     restart: unless-stopped
     depends_on:
@@ -331,7 +331,7 @@ services:
   # the architecture needs no standards adapter.
   oid4vc-service:
     logging: *logging
-    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
+    image: ${RC_IMAGE_REPO:-ghcr.io/sunbird-rc}/sunbird-rc-oid4vc-service:${RC_IMAGE_TAG:-v2.2.0}
     # NO platform pin, unlike registry/identity/credential: those are upstream
     # images published for amd64 only. This one is BUILT FROM SOURCE, so it is
     # whatever the machine that built it is -- arm64 on a Mac, amd64 on the
@@ -430,7 +430,7 @@ services:
   # in wallet issuer directories.
   oid4vc-bank:
     logging: *logging
-    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
+    image: ${RC_IMAGE_REPO:-ghcr.io/sunbird-rc}/sunbird-rc-oid4vc-service:${RC_IMAGE_TAG:-v2.2.0}
     restart: unless-stopped
     depends_on:
       identity:
@@ -636,7 +636,7 @@ services:
 
   oid4vc-university-vp:
     logging: *logging
-    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
+    image: ${RC_IMAGE_REPO:-ghcr.io/sunbird-rc}/sunbird-rc-oid4vc-service:${RC_IMAGE_TAG:-v2.2.0}
     restart: unless-stopped
     depends_on:
       identity:
@@ -677,7 +677,7 @@ services:
 
   oid4vc-employer-vp:
     logging: *logging
-    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
+    image: ${RC_IMAGE_REPO:-ghcr.io/sunbird-rc}/sunbird-rc-oid4vc-service:${RC_IMAGE_TAG:-v2.2.0}
     restart: unless-stopped
     depends_on:
       identity:
@@ -860,7 +860,7 @@ services:
 
   oid4vc-university:
     logging: *logging
-    image: ${CORE_IMAGE_REPO:-ghcr.io/pallakartheekreddy}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age.1}
+    image: ${RC_IMAGE_REPO:-ghcr.io/sunbird-rc}/sunbird-rc-oid4vc-service:${RC_IMAGE_TAG:-v2.2.0}
     restart: unless-stopped
     depends_on:
       credential:
