@@ -258,7 +258,7 @@ gone "no per-use-case database remains" 'docker compose -f deploy/docker-compose
 head_ '9. Fork: upstream v2.1.1 + Authority'
 if [ -d "$FORK/.git" ]; then
   check "the core branch is upstream v2.1.1 (b0deb64f) plus the patch series" '[ "$(git -C "$FORK" log --oneline b0deb64f..age-sandbox-core | wc -l | tr -d " ")" = "$(ls patches/oid4vc-service/000*.patch | wc -l | tr -d " ")" ]'
-  check "the images compose pins are actually built" 'for i in sunbird-rc-core sunbird-rc-identity-service sunbird-rc-credential-schema sunbird-rc-credentials-service sunbird-rc-oid4vc-service; do docker images -q "ghcr.io/pallakartheekreddy/$i:$(sed -n "s/^CORE_IMAGE_TAG=\([^@]*\).*/\1/p" deploy/env.example)" | grep -q . || exit 1; done'
+  check "the patched oid4vc image compose pins is actually built" 'docker images -q "ghcr.io/pallakartheekreddy/sunbird-rc-oid4vc-service:$(sed -n "s/^CORE_IMAGE_TAG=\([^@]*\).*/\1/p" deploy/env.example)" | grep -q .'
   check "an issuer is restricted to its own credential type" 'for c in school college university; do docker compose -f deploy/docker-compose.yml exec -T "oid4vc-$c" printenv ADVERTISE_OWN_CREDENTIALS_ONLY 2>/dev/null | grep -qx true || exit 1; done'
   check "an unrequested disclosure is refused, not dropped" 'for c in oid4vc-service oid4vc-bank oid4vc-university-vp oid4vc-employer-vp; do docker compose -f deploy/docker-compose.yml exec -T "$c" printenv REJECT_UNREQUESTED_DISCLOSURES 2>/dev/null | grep -qx true || exit 1; done'
   check "the oid4vc patch series is committed" '[ "$(ls patches/oid4vc-service/000*.patch 2>/dev/null | wc -l | tr -d " ")" = "3" ]'
@@ -266,6 +266,7 @@ if [ -d "$FORK/.git" ]; then
   check "the patch series records the upstream base" 'grep -q "b0deb64f" patches/oid4vc-service/README.md'
   gone "no private key or credential value in the patches" 'grep -rqE "BEGIN [A-Z ]*PRIVATE KEY|(password|secret|api[_-]?key)[\"'"'"' ]*[:=][[:space:]]*[\"'"'"'][A-Za-z0-9+/]{12,}" patches/oid4vc-service/'
   check "the core images are pinned by tag in compose" 'grep -q "CORE_IMAGE_TAG:-v2.1.1-b0deb64f-age" deploy/docker-compose.yml'
+  check "the upstream images are pinned to a release in compose" 'grep -q "RC_IMAGE_TAG:-v2.2.0" deploy/docker-compose.yml && ! grep -q "RC_IMAGE_TAG:-latest" deploy/docker-compose.yml'
 else
   skip "fork checks" "no checkout at $FORK — set SUNBIRD_RC_CORE_PATH"
 fi

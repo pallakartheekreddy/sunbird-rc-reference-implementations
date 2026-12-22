@@ -12,12 +12,18 @@ and verifier policies.
 
 ## Core images (build them first)
 
-The five core images (`sunbird-rc-core`, `-identity-service`,
-`-credential-schema`, `-credentials-service`, `-oid4vc-service`) are pulled from
-`${CORE_IMAGE_REPO}/<name>:${CORE_IMAGE_TAG}`, by default
-`ghcr.io/pallakartheekreddy/<name>:v2.1.1-b0deb64f-age.1`. They are not on ghcr
-yet: the 23 Dec 2026 release publishes them. Until then a fresh clone cannot
-pull them, so build them locally under exactly these tags:
+The registry, identity, credential-schema and credentials services, and the
+oid4vc instances that need no Authority patch (`oid4vc-service`, `-bank`,
+`-university`, `-university-vp`, `-employer-vp`), run the upstream release:
+`${RC_IMAGE_REPO}/<name>:${RC_IMAGE_TAG}`, by default
+`ghcr.io/sunbird-rc/<name>:v2.2.0`. These pull as they are.
+
+The four Authority issuers (`oid4vc-farmer`, `-land`, `-school`, `-college`)
+need the Authority claim-source patches, which are not upstream. They run
+`${CORE_IMAGE_REPO}/sunbird-rc-oid4vc-service:${CORE_IMAGE_TAG}`, by default
+`ghcr.io/pallakartheekreddy/sunbird-rc-oid4vc-service:v2.1.1-b0deb64f-age.1`. It
+is not on ghcr yet: the 23 Dec 2026 release publishes it. Until then a fresh
+clone cannot pull it, so build it locally under exactly this tag:
 
 - Source: branch `age-sandbox-core` of
   https://github.com/pallakartheekreddy/sunbird-rc-core-agri (upstream
@@ -35,8 +41,6 @@ docker build --platform linux/amd64 \
   -f services/oid4vc-service/Dockerfile services/oid4vc-service
 ```
 
-- The other four are upstream v2.1.1 built unchanged from their own directories
-  (`services/*`; the registry from the repo root) and tagged the same way.
 
 ## Start the stack
 
